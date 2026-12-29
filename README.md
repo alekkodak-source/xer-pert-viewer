@@ -3,6 +3,8 @@
 **Zero-install, single-file browser viewer for Primavera P6 `.xer` schedules in PERT and WBS formats.**  
 Built for **10,000+ activities** at 60 FPS, 100% offline/client-side, with instant **English / Russian (`EN | RU`)** language switching.
 
+![XER PERT & WBS Viewer — English Interface](assets/screenshot-en.png)
+
 > **100% Private & Offline**: Your `.xer` files are parsed directly in your browser (UTF-8 & Windows-1251 auto-detection) and never leave your computer.
 
 ---
