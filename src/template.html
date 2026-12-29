@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XER PERT &amp; WBS Viewer (Portable)</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <!-- TOP TOOLBAR -->
+  <header class="topbar">
+    <div class="topbar-group brand-group">
+      <div class="brand-logo" title="XER PERT & WBS Viewer">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="7" height="5" rx="1"/>
+          <rect x="15" y="3" width="7" height="5" rx="1"/>
+          <rect x="15" y="16" width="7" height="5" rx="1"/>
+          <path d="M9 5.5h6M12 5.5v13h3"/>
+        </svg>
+        <span data-i18n="brand">PERT / WBS</span>
+      </div>
+
+      <label class="btn btn-primary btn-sm upload-btn" id="openXerLabel">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+        <span data-i18n="openXer">Открыть .XER</span>
+        <input type="file" id="xerFileInput" accept=".xer,.XER" hidden>
+      </label>
+      <span id="fileNameChip" class="file-chip hidden"></span>
+    </div>
+
+    <div class="topbar-divider"></div>
+
+    <!-- MODE SWITCH -->
+    <div class="topbar-group segmented" role="tablist">
+      <button id="modePertBtn" class="seg-btn active" data-mode="pert" role="tab" aria-selected="true" data-i18n="modePert">PERT</button>
+      <button id="modeWbsBtn" class="seg-btn" data-mode="wbs" role="tab" aria-selected="false" data-i18n="modeWbs">WBS</button>
+    </div>
+
+    <div class="topbar-divider"></div>
+
+    <!-- PERT CONTROLS -->
+    <div class="topbar-group pert-only" id="pertControls">
+      <label class="ctrl-label">
+        <span data-i18n="groupBy">Группировка:</span>
+        <select id="groupBySelect" class="ctrl-select">
+          <option value="none" data-i18n="noGrouping">Без группировки</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="topbar-spacer"></div>
+
+    <!-- RIGHT TOOLS -->
+    <div class="topbar-group">
+      <button id="fieldsBtn" class="btn btn-sm">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+        <span data-i18n="fieldsBtn">Поля</span>
+      </button>
+
+      <!-- SETTINGS POPOVER -->
+      <div class="dropdown-wrap">
+        <button id="settingsMenuBtn" class="btn btn-sm">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span data-i18n="settingsBtn">Настройки ▾</span>
+        </button>
+        <div id="settingsPopover" class="settings-popover hidden">
+          <div class="pop-row pert-only">
+            <span class="pop-label" data-i18n="edgeMode">Режим связей</span>
+            <select id="edgeModeSelect" class="ctrl-select">
+              <option value="auto" selected data-i18n="edgeAuto">Авто (умный)</option>
+              <option value="trace" data-i18n="edgeTrace">Только при клике</option>
+              <option value="critical" data-i18n="edgeCritical">Только критические</option>
+              <option value="intergroup" data-i18n="edgeIntergroup">Только межгрупповые</option>
+              <option value="all" data-i18n="edgeAll">Все связи</option>
+              <option value="none" data-i18n="edgeNone">Скрыть</option>
+            </select>
+          </div>
+          <div class="pop-row pert-only" id="traceDepthWrap">
+            <span class="pop-label" data-i18n="traceDepth">Глубина цепочки</span>
+            <select id="traceDepthSelect" class="ctrl-select">
+              <option value="1" data-i18n="step1">1 шаг</option>
+              <option value="2" selected data-i18n="step2">2 шага</option>
+              <option value="3" data-i18n="step3">3 шага</option>
+              <option value="999" data-i18n="fullChain">Вся цепочка</option>
+            </select>
+          </div>
+          <div class="pop-row pert-only">
+            <label class="ctrl-check">
+              <input type="checkbox" id="transitiveToggle">
+              <span data-i18n="simplifyEdges">Убрать избыточные связи</span>
+            </label>
+          </div>
+          <div class="pop-row pert-only">
+            <span class="pop-label" data-i18n="colorBy">Цвет карточек</span>
+            <select id="colorBySelect" class="ctrl-select">
+              <option value="critical" data-i18n="colorCritical">Критичность</option>
+              <option value="status" data-i18n="colorStatus">Статус</option>
+              <option value="wbs" data-i18n="colorWbs">WBS</option>
+            </select>
+          </div>
+          <div class="pop-sep"></div>
+          <div class="pop-actions">
+            <button id="presetsBtn" class="btn btn-sm" style="flex:1;" data-i18n="presetsBtn">Сохранённые виды</button>
+            <button id="exportPngBtn" class="btn btn-sm" data-i18n="pngBtn">PNG</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="fitBtn" class="btn btn-sm btn-icon">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+        </svg>
+      </button>
+
+      <button id="printPdfBtn" class="btn btn-sm btn-primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <span data-i18n="pdfBtn">PDF</span>
+      </button>
+
+      <button id="themeBtn" class="btn btn-sm">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <span id="themeBtnLabel">Тёмная</span>
+      </button>
+
+      <!-- LANGUAGE SWITCHER -->
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="langRuBtn" class="lang-btn active" data-lang="ru">RU</button>
+        <button id="langEnBtn" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="leftSidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-tab="wbs" data-i18n="tabWbs">WBS дерево</button>
+        <button class="sidebar-tab" data-tab="filters" data-i18n="tabFilters">Фильтры и коды</button>
+        <button id="collapseLeftBtn" class="sidebar-collapse-btn">◀</button>
+      </div>
+
+      <!-- TAB: WBS TREE -->
+      <div class="sidebar-pane active" id="paneWbs">
+        <div class="pane-toolbar">
+          <input type="search" id="wbsSearchInput" class="ctrl-input" data-i18n-ph="wbsSearchPh" placeholder="Поиск по WBS...">
+          <div class="pane-mini-actions">
+            <button id="wbsCheckAllBtn" class="link-btn" data-i18n="all">Все</button>
+            <button id="wbsUncheckAllBtn" class="link-btn" data-i18n="none">Снять</button>
+            <button id="wbsExpandAllBtn" class="link-btn" data-i18n="expand">Раскрыть</button>
+            <button id="wbsCollapseAllBtn" class="link-btn" data-i18n="collapse">Свернуть</button>
+            <select id="wbsTreeLevelSelect" class="ctrl-select ctrl-select-tiny"></select>
+          </div>
+        </div>
+        <div id="wbsTreeContainer" class="tree-scroll"></div>
+      </div>
+
+      <!-- TAB: FILTERS & ACTIVITY CODES -->
+      <div class="sidebar-pane" id="paneFilters">
+        <div class="pane-scroll">
+          <div class="filter-section">
+            <div class="filter-title" data-i18n="searchTask">Поиск работы</div>
+            <input type="search" id="taskSearchInput" class="ctrl-input" data-i18n-ph="searchTaskPh" placeholder="Код или название работы...">
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-title" data-i18n="quickFilters">Быстрые фильтры</div>
+            <label class="chk-row"><input type="checkbox" id="fltCriticalOnly"> <span data-i18n="criticalOnly">Только критические</span></label>
+            <label class="chk-row"><input type="checkbox" id="fltMilestonesOnly"> <span data-i18n="milestonesOnly">Только вехи (Milestones)</span></label>
+            <div class="inline-field">
+              <span data-i18n="totalFloatLe">Total Float &le;</span>
+              <input type="number" id="fltMaxFloat" class="ctrl-input ctrl-input-sm" data-i18n-ph="anyPh" placeholder="любой" step="1">
+              <span data-i18n="daysShort">дн.</span>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-title" data-i18n="status">Статус</div>
+            <label class="chk-row"><input type="checkbox" class="status-chk" value="Not Started" checked> <span data-i18n="statusNotStarted">Not Started</span></label>
+            <label class="chk-row"><input type="checkbox" class="status-chk" value="In Progress" checked> <span data-i18n="statusInProgress">In Progress</span></label>
+            <label class="chk-row"><input type="checkbox" class="status-chk" value="Completed" checked> <span data-i18n="statusCompleted">Completed</span></label>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-title-row">
+              <span class="filter-title" data-i18n="activityCodes">Activity Codes</span>
+              <button id="resetFiltersBtn" class="link-btn" data-i18n="resetAll">Сбросить всё</button>
+            </div>
+            <div id="codeFiltersContainer"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RESIZER FOR LEFT SIDEBAR -->
+    <div id="leftSidebarResizer" class="sidebar-resizer"></div>
+
+    <!-- EXPAND LEFT SIDEBAR BUTTON -->
+    <button id="expandLeftBtn" class="floating-expand-btn hidden">▶</button>
+
+    <!-- MAIN CANVAS AREA -->
+    <main class="viewport" id="viewport">
+      <canvas id="mainCanvas"></canvas>
+
+      <!-- ISOLATED CHAIN BANNER -->
+      <div id="chainBanner" class="chain-banner hidden">
+        <span id="chainBannerText" class="chain-banner-text"></span>
+        <select id="chainDepthSelect" class="ctrl-select ctrl-select-xs">
+          <option value="1" data-i18n="step1Short">±1 шаг</option>
+          <option value="2" data-i18n="step2Short">±2 шага</option>
+          <option value="3" data-i18n="step3Short">±3 шага</option>
+          <option value="999" selected data-i18n="fullChainShort">Вся цепь</option>
+        </select>
+        <button id="exitChainBtn" class="btn btn-sm btn-primary" data-i18n="exitChain">✕ Вернуть весь график</button>
+      </div>
+
+      <!-- FLOATING CANVAS HUD -->
+      <div class="canvas-hud">
+        <button id="zoomInBtn" class="hud-btn">+</button>
+        <span id="zoomPctLabel" class="hud-zoom">100%</span>
+        <button id="zoomOutBtn" class="hud-btn">−</button>
+        <div class="hud-sep"></div>
+        <button id="collapseLanesBtn" class="hud-btn pert-only" data-i18n="collapseAllLanes">⊟ Свернуть все</button>
+        <button id="expandLanesBtn" class="hud-btn pert-only" data-i18n="expandAllLanes">⊞ Развернуть все</button>
+        <select id="pertExpandLevelSelect" class="ctrl-select ctrl-select-sm pert-only"></select>
+        <select id="wbsLevelSelect" class="ctrl-select ctrl-select-xs wbs-only hidden"></select>
+        <button id="wbsShowTasksBtn" class="hud-btn wbs-only hidden" data-i18n="wbsTasksBtn">Работы</button>
+      </div>
+
+      <!-- HOVER TOOLTIP -->
+      <div id="canvasTooltip" class="canvas-tooltip hidden"></div>
+
+      <!-- DROP ZONE / LOADING OVERLAY -->
+      <div id="viewportOverlay" class="viewport-overlay">
+        <div class="drop-card" id="overlayContent"></div>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR -->
+    <aside class="inspector hidden" id="rightInspector">
+      <div class="inspector-header">
+        <div class="inspector-title" id="inspectorTitle">Свойства</div>
+        <button id="closeInspectorBtn" class="icon-close-btn">✕</button>
+      </div>
+      <div class="inspector-body" id="inspectorBody"></div>
+    </aside>
+  </div>
+
+  <!-- STATUS BAR -->
+  <footer class="statusbar">
+    <div class="status-left">
+      <span id="statTasks"></span>
+      <span class="stat-sep">•</span>
+      <span id="statEdges"></span>
+      <span class="stat-sep">•</span>
+      <span id="statCrit"></span>
+      <span class="stat-sep">•</span>
+      <span id="statPerf"></span>
+    </div>
+    <div class="status-right">
+      <span id="statHint"></span>
+    </div>
+  </footer>
+
+  <!-- MODAL: FIELDS PICKER -->
+  <dialog id="fieldsDialog" class="modal-dialog">
+    <div class="modal-header">
+      <h3 data-i18n="fieldsModalTitle">Настройка полей карточки PERT</h3>
+      <button class="icon-close-btn" data-close-dialog="fieldsDialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-hint" data-i18n="fieldsModalHint"></p>
+      <div class="modal-actions-row">
+        <input type="search" id="fieldsSearchInput" class="ctrl-input" data-i18n-ph="fieldsSearchPh">
+        <button id="fieldsResetBtn" class="btn btn-sm" data-i18n="resetDefault">По умолчанию</button>
+        <button id="fieldsClearBtn" class="btn btn-sm" data-i18n="onlyIdName">Только ID + Имя</button>
+      </div>
+      <div class="fields-columns">
+        <div class="fields-col">
+          <div class="fields-col-title" data-i18n="availableFields">Доступные поля</div>
+          <div id="availableFieldsList" class="fields-list"></div>
+        </div>
+        <div class="fields-col">
+          <div class="fields-col-title" data-i18n="selectedFields">Выбранные (порядок на карточке)</div>
+          <div id="selectedFieldsList" class="fields-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" data-close-dialog="fieldsDialog" data-i18n="cancel">Отмена</button>
+      <button id="applyFieldsBtn" class="btn btn-primary btn-sm" data-i18n="apply">Применить</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL: LOCAL PRESETS -->
+  <dialog id="presetsDialog" class="modal-dialog">
+    <div class="modal-header">
+      <h3 data-i18n="presetsModalTitle">Сохранённые виды</h3>
+      <button class="icon-close-btn" data-close-dialog="presetsDialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="preset-save-box">
+        <div class="filter-title" data-i18n="savePresetLabel">Сохранить текущий вид</div>
+        <div class="inline-row">
+          <input type="text" id="newPresetNameInput" class="ctrl-input" data-i18n-ph="presetNamePh">
+          <button id="savePresetBtn" class="btn btn-primary btn-sm" data-i18n="saveBtn">Сохранить</button>
+        </div>
+      </div>
+      <div class="filter-title" style="margin-top:12px;" data-i18n="savedPresetsTitle">Сохранённые виды</div>
+      <div id="presetsList" class="presets-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" data-close-dialog="presetsDialog" data-i18n="close">Закрыть</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL: PRINT / PDF -->
+  <dialog id="printDialog" class="modal-dialog" style="width:min(440px,92vw);">
+    <div class="modal-header">
+      <h3 data-i18n="printModalTitle">Печать / Сохранить в PDF</h3>
+      <button class="icon-close-btn" data-close-dialog="printDialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-hint" id="printModalHint"></p>
+      <div class="filter-section" style="border-bottom:none;padding-top:2px;">
+        <div class="filter-title" data-i18n="printScope">Область печати</div>
+        <label class="chk-row"><input type="radio" name="printScope" value="viewport" checked> <span data-i18n="printViewport">Текущий экран</span></label>
+        <label class="chk-row"><input type="radio" name="printScope" value="full"> <span data-i18n="printFull">Вся диаграмма целиком</span></label>
+      </div>
+      <div class="filter-section" style="border-bottom:none;">
+        <div class="filter-title" data-i18n="printStyle">Оформление</div>
+        <label class="chk-row"><input type="checkbox" id="printForceWhite" checked> <span data-i18n="printWhite">Белый фон</span></label>
+        <label class="chk-row"><input type="checkbox" id="printIncludeHeader" checked> <span data-i18n="printHeader">Добавить шапку</span></label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" data-close-dialog="printDialog" data-i18n="cancel">Отмена</button>
+      <button id="confirmPrintBtn" class="btn btn-primary btn-sm" data-i18n="printConfirm">Печать / PDF</button>
+    </div>
+  </dialog>
+
+  <!-- HIDDEN PRINT SHEET -->
+  <div id="printSheet" class="print-sheet">
+    <div id="printSheetHeader" class="print-sheet-header"></div>
+    <img id="printSheetImg" class="print-sheet-img" alt="PERT / WBS Diagram">
+  </div>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

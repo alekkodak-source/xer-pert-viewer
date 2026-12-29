@@ -1,0 +1,5387 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XER PERT &amp; WBS Viewer (Portable)</title>
+  <style>:root,
+[data-theme="dark"] {
+  --bg: #0f131a;
+  --bg-elev: #161b24;
+  --bg-panel: #1b222e;
+  --bg-hover: #252f40;
+  --bg-canvas: #0b0e14;
+  --border: #2a3446;
+  --text: #e6ecf5;
+  --text-muted: #8b9bb4;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --success: #10b981;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] {
+  --bg: #f8fafc;
+  --bg-elev: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-hover: #f1f5f9;
+  --bg-canvas: #ffffff;
+  --border: #dbe2ec;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --danger: #dc2626;
+  --warn: #d97706;
+  --success: #059669;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="light"] .viewport-overlay {
+  background: rgba(248, 250, 252, 0.82);
+}
+
+[data-theme="light"] .pill-crit { background: #fee2e2; color: #b91c1c; }
+[data-theme="light"] .pill-ok   { background: #d1fae5; color: #047857; }
+[data-theme="light"] .pill-warn { background: #fef3c7; color: #b45309; }
+[data-theme="light"] .pill-info { background: #dbeafe; color: #1d4ed8; }
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* TOPBAR */
+.topbar {
+  height: 46px;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.topbar-spacer {
+  flex: 1;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--accent);
+  padding-right: 4px;
+}
+
+/* CONTROLS */
+.ctrl-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.ctrl-select, .ctrl-input {
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  outline: none;
+}
+
+.ctrl-select:focus, .ctrl-input:focus {
+  border-color: var(--accent);
+}
+
+.project-select {
+  max-width: 210px;
+  min-width: 140px;
+}
+
+.ctrl-select-xs {
+  width: 82px;
+}
+
+.ctrl-select-sm {
+  max-width: 155px;
+  padding: 3px 6px;
+  font-size: 11.5px;
+}
+
+.ctrl-select-tiny {
+  padding: 1px 4px;
+  font-size: 11px;
+  margin-left: auto;
+}
+
+.ctrl-input {
+  width: 100%;
+}
+
+.ctrl-input-sm {
+  width: 72px;
+  padding: 3px 6px;
+}
+
+.ctrl-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.btn:hover {
+  background: var(--bg-hover);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-sm {
+  padding: 4px 9px;
+}
+
+.btn-icon {
+  padding: 5px 7px;
+}
+
+.segmented {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+/* WORKSPACE LAYOUT */
+.workspace {
+  display: flex;
+  height: calc(100vh - 46px - 26px);
+  width: 100%;
+  position: relative;
+}
+
+/* LEFT SIDEBAR */
+.sidebar {
+  width: 295px;
+  min-width: 190px;
+  max-width: 650px;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sidebar-resizer {
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+  flex-shrink: 0;
+  transition: background 0.12s;
+  z-index: 15;
+}
+
+.sidebar-resizer:hover,
+.sidebar-resizer.active {
+  background: var(--accent);
+}
+
+.sidebar-tabs {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding: 4px 6px 0 6px;
+  gap: 4px;
+}
+
+.sidebar-tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  padding: 7px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sidebar-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.sidebar-collapse-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.sidebar-collapse-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.floating-expand-btn {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 20;
+  background: var(--bg-elev);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.sidebar-pane {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar-pane.active {
+  display: flex;
+}
+
+.pane-toolbar {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pane-mini-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tree-scroll, .pane-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+  scrollbar-width: thin;
+}
+
+/* WBS TREE */
+.wbs-node {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.wbs-node:hover {
+  background: var(--bg-hover);
+}
+
+.wbs-toggle {
+  width: 16px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.wbs-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.wbs-badge {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 9px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.wbs-badge.crit {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: var(--danger);
+}
+
+/* FILTERS */
+.filter-section {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.filter-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.filter-title-row .filter-title {
+  margin-bottom: 0;
+}
+
+.chk-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.code-filter-group {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 6px;
+  background: var(--bg-panel);
+}
+
+.code-filter-group summary {
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+
+.code-filter-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.code-filter-active-badge {
+  font-size: 10px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  padding: 1px 6px;
+}
+
+.code-filter-list {
+  max-height: 170px;
+  overflow-y: auto;
+  padding: 4px 8px 8px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* CANVAS VIEWPORT */
+.viewport {
+  flex: 1;
+  position: relative;
+  background: var(--bg-canvas);
+  overflow: hidden;
+  min-width: 0;
+}
+
+#mainCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#mainCanvas:active {
+  cursor: grabbing;
+}
+
+.canvas-hud {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 6px;
+  box-shadow: var(--shadow);
+  z-index: 10;
+}
+
+.hud-btn {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hud-btn:hover, .hud-btn.active {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.hud-zoom {
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 40px;
+  text-align: center;
+}
+
+.hud-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+.canvas-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 30;
+  max-width: 340px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.viewport-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 14, 20, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 25;
+}
+
+.overlay-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 24px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  max-width: 420px;
+}
+
+/* RIGHT INSPECTOR */
+.inspector {
+  width: 330px;
+  min-width: 280px;
+  background: var(--bg-elev);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.inspector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.inspector-title {
+  font-weight: 700;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-close-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.icon-close-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.inspector-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px;
+  scrollbar-width: thin;
+}
+
+.insp-section {
+  margin-bottom: 14px;
+}
+
+.insp-kv {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 4px 8px;
+  font-size: 12px;
+}
+
+.insp-k {
+  color: var(--text-muted);
+}
+
+.insp-v {
+  word-break: break-word;
+}
+
+.insp-link-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 4px;
+  background: var(--bg-panel);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.insp-link-item:hover {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.pill-crit { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+.pill-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+.pill-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+.pill-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+
+/* STATUS BAR */
+.statusbar {
+  height: 26px;
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.stat-sep {
+  margin: 0 6px;
+  opacity: 0.5;
+}
+
+/* DIALOG MODALS */
+.modal-dialog {
+  background: var(--bg-elev);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0;
+  width: min(740px, 92vw);
+  max-height: 85vh;
+  box-shadow: var(--shadow);
+}
+
+.modal-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  max-height: calc(85vh - 110px);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-hint {
+  margin: 0 0 10px 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.modal-actions-row, .inline-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.fields-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.fields-col {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  height: 340px;
+}
+
+.fields-col-title {
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.fields-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.field-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.field-item:hover {
+  background: var(--bg-hover);
+}
+
+.field-cat {
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.field-order-btns {
+  display: flex;
+  gap: 3px;
+}
+
+.mini-btn {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  background: var(--bg-hover);
+}
+
+.presets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.preset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-panel);
+}
+
+/* SETTINGS DROPDOWN POPOVER */
+.topbar {
+  overflow: visible;
+}
+
+.dropdown-wrap {
+  position: relative;
+}
+
+.settings-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 270px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pop-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pop-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.pop-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+.pop-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ISOLATED CHAIN BANNER */
+.chain-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-elev);
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 6px 12px;
+  box-shadow: var(--shadow);
+  max-width: calc(100% - 32px);
+}
+
+.chain-banner-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* PORTABLE DROP ZONE & LANG SWITCHER */
+.file-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 7px;
+  max-width: 145px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#groupBySelect {
+  max-width: 170px;
+}
+
+.lang-switch {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.lang-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lang-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.drop-card {
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 28px 34px;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow);
+  text-align: center;
+  max-width: 480px;
+}
+
+.viewport.drag-over::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 3px dashed var(--accent);
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.08);
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* PRINT / PDF SHEET */
+.print-sheet {
+  display: none;
+}
+
+@page {
+  size: landscape;
+  margin: 8mm;
+}
+
+@media print {
+  html, body {
+    width: auto;
+    height: auto;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .topbar,
+  .workspace,
+  .statusbar,
+  dialog {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block !important;
+    width: 100%;
+    background: #ffffff;
+    color: #0f172a;
+  }
+
+  .print-sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .print-sheet-header h2 {
+    margin: 0;
+    font-size: 14px;
+    color: #0f172a;
+  }
+
+  .print-sheet-img {
+    display: block;
+    max-width: 100%;
+    max-height: 185mm;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid #e2e8f0;
+  }
+}
+</style>
+</head>
+<body>
+  <!-- TOP TOOLBAR -->
+  <header class="topbar">
+    <div class="topbar-group brand-group">
+      <div class="brand-logo" title="XER PERT & WBS Viewer">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="7" height="5" rx="1"/>
+          <rect x="15" y="3" width="7" height="5" rx="1"/>
+          <rect x="15" y="16" width="7" height="5" rx="1"/>
+          <path d="M9 5.5h6M12 5.5v13h3"/>
+        </svg>
+        <span data-i18n="brand">PERT / WBS</span>
+      </div>
+
+      <label class="btn btn-primary btn-sm upload-btn" id="openXerLabel">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+        <span data-i18n="openXer">Открыть .XER</span>
+        <input type="file" id="xerFileInput" accept=".xer,.XER" hidden>
+      </label>
+      <span id="fileNameChip" class="file-chip hidden"></span>
+    </div>
+
+    <div class="topbar-divider"></div>
+
+    <!-- MODE SWITCH -->
+    <div class="topbar-group segmented" role="tablist">
+      <button id="modePertBtn" class="seg-btn active" data-mode="pert" role="tab" aria-selected="true" data-i18n="modePert">PERT</button>
+      <button id="modeWbsBtn" class="seg-btn" data-mode="wbs" role="tab" aria-selected="false" data-i18n="modeWbs">WBS</button>
+    </div>
+
+    <div class="topbar-divider"></div>
+
+    <!-- PERT CONTROLS -->
+    <div class="topbar-group pert-only" id="pertControls">
+      <label class="ctrl-label">
+        <span data-i18n="groupBy">Группировка:</span>
+        <select id="groupBySelect" class="ctrl-select">
+          <option value="none" data-i18n="noGrouping">Без группировки</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="topbar-spacer"></div>
+
+    <!-- RIGHT TOOLS -->
+    <div class="topbar-group">
+      <button id="fieldsBtn" class="btn btn-sm">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+        <span data-i18n="fieldsBtn">Поля</span>
+      </button>
+
+      <!-- SETTINGS POPOVER -->
+      <div class="dropdown-wrap">
+        <button id="settingsMenuBtn" class="btn btn-sm">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span data-i18n="settingsBtn">Настройки ▾</span>
+        </button>
+        <div id="settingsPopover" class="settings-popover hidden">
+          <div class="pop-row pert-only">
+            <span class="pop-label" data-i18n="edgeMode">Режим связей</span>
+            <select id="edgeModeSelect" class="ctrl-select">
+              <option value="auto" selected data-i18n="edgeAuto">Авто (умный)</option>
+              <option value="trace" data-i18n="edgeTrace">Только при клике</option>
+              <option value="critical" data-i18n="edgeCritical">Только критические</option>
+              <option value="intergroup" data-i18n="edgeIntergroup">Только межгрупповые</option>
+              <option value="all" data-i18n="edgeAll">Все связи</option>
+              <option value="none" data-i18n="edgeNone">Скрыть</option>
+            </select>
+          </div>
+          <div class="pop-row pert-only" id="traceDepthWrap">
+            <span class="pop-label" data-i18n="traceDepth">Глубина цепочки</span>
+            <select id="traceDepthSelect" class="ctrl-select">
+              <option value="1" data-i18n="step1">1 шаг</option>
+              <option value="2" selected data-i18n="step2">2 шага</option>
+              <option value="3" data-i18n="step3">3 шага</option>
+              <option value="999" data-i18n="fullChain">Вся цепочка</option>
+            </select>
+          </div>
+          <div class="pop-row pert-only">
+            <label class="ctrl-check">
+              <input type="checkbox" id="transitiveToggle">
+              <span data-i18n="simplifyEdges">Убрать избыточные связи</span>
+            </label>
+          </div>
+          <div class="pop-row pert-only">
+            <span class="pop-label" data-i18n="colorBy">Цвет карточек</span>
+            <select id="colorBySelect" class="ctrl-select">
+              <option value="critical" data-i18n="colorCritical">Критичность</option>
+              <option value="status" data-i18n="colorStatus">Статус</option>
+              <option value="wbs" data-i18n="colorWbs">WBS</option>
+            </select>
+          </div>
+          <div class="pop-sep"></div>
+          <div class="pop-actions">
+            <button id="presetsBtn" class="btn btn-sm" style="flex:1;" data-i18n="presetsBtn">Сохранённые виды</button>
+            <button id="exportPngBtn" class="btn btn-sm" data-i18n="pngBtn">PNG</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="fitBtn" class="btn btn-sm btn-icon">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+        </svg>
+      </button>
+
+      <button id="printPdfBtn" class="btn btn-sm btn-primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <span data-i18n="pdfBtn">PDF</span>
+      </button>
+
+      <button id="themeBtn" class="btn btn-sm">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <span id="themeBtnLabel">Тёмная</span>
+      </button>
+
+      <!-- LANGUAGE SWITCHER -->
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="langRuBtn" class="lang-btn active" data-lang="ru">RU</button>
+        <button id="langEnBtn" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="leftSidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-tab="wbs" data-i18n="tabWbs">WBS дерево</button>
+        <button class="sidebar-tab" data-tab="filters" data-i18n="tabFilters">Фильтры и коды</button>
+        <button id="collapseLeftBtn" class="sidebar-collapse-btn">◀</button>
+      </div>
+
+      <!-- TAB: WBS TREE -->
+      <div class="sidebar-pane active" id="paneWbs">
+        <div class="pane-toolbar">
+          <input type="search" id="wbsSearchInput" class="ctrl-input" data-i18n-ph="wbsSearchPh" placeholder="Поиск по WBS...">
+          <div class="pane-mini-actions">
+            <button id="wbsCheckAllBtn" class="link-btn" data-i18n="all">Все</button>
+            <button id="wbsUncheckAllBtn" class="link-btn" data-i18n="none">Снять</button>
+            <button id="wbsExpandAllBtn" class="link-btn" data-i18n="expand">Раскрыть</button>
+            <button id="wbsCollapseAllBtn" class="link-btn" data-i18n="collapse">Свернуть</button>
+            <select id="wbsTreeLevelSelect" class="ctrl-select ctrl-select-tiny"></select>
+          </div>
+        </div>
+        <div id="wbsTreeContainer" class="tree-scroll"></div>
+      </div>
+
+      <!-- TAB: FILTERS & ACTIVITY CODES -->
+      <div class="sidebar-pane" id="paneFilters">
+        <div class="pane-scroll">
+          <div class="filter-section">
+            <div class="filter-title" data-i18n="searchTask">Поиск работы</div>
+            <input type="search" id="taskSearchInput" class="ctrl-input" data-i18n-ph="searchTaskPh" placeholder="Код или название работы...">
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-title" data-i18n="quickFilters">Быстрые фильтры</div>
+            <label class="chk-row"><input type="checkbox" id="fltCriticalOnly"> <span data-i18n="criticalOnly">Только критические</span></label>
+            <label class="chk-row"><input type="checkbox" id="fltMilestonesOnly"> <span data-i18n="milestonesOnly">Только вехи (Milestones)</span></label>
+            <div class="inline-field">
+              <span data-i18n="totalFloatLe">Total Float &le;</span>
+              <input type="number" id="fltMaxFloat" class="ctrl-input ctrl-input-sm" data-i18n-ph="anyPh" placeholder="любой" step="1">
+              <span data-i18n="daysShort">дн.</span>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-title" data-i18n="status">Статус</div>
+            <label class="chk-row"><input type="checkbox" class="status-chk" value="Not Started" checked> <span data-i18n="statusNotStarted">Not Started</span></label>
+            <label class="chk-row"><input type="checkbox" class="status-chk" value="In Progress" checked> <span data-i18n="statusInProgress">In Progress</span></label>
+            <label class="chk-row"><input type="checkbox" class="status-chk" value="Completed" checked> <span data-i18n="statusCompleted">Completed</span></label>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-title-row">
+              <span class="filter-title" data-i18n="activityCodes">Activity Codes</span>
+              <button id="resetFiltersBtn" class="link-btn" data-i18n="resetAll">Сбросить всё</button>
+            </div>
+            <div id="codeFiltersContainer"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RESIZER FOR LEFT SIDEBAR -->
+    <div id="leftSidebarResizer" class="sidebar-resizer"></div>
+
+    <!-- EXPAND LEFT SIDEBAR BUTTON -->
+    <button id="expandLeftBtn" class="floating-expand-btn hidden">▶</button>
+
+    <!-- MAIN CANVAS AREA -->
+    <main class="viewport" id="viewport">
+      <canvas id="mainCanvas"></canvas>
+
+      <!-- ISOLATED CHAIN BANNER -->
+      <div id="chainBanner" class="chain-banner hidden">
+        <span id="chainBannerText" class="chain-banner-text"></span>
+        <select id="chainDepthSelect" class="ctrl-select ctrl-select-xs">
+          <option value="1" data-i18n="step1Short">±1 шаг</option>
+          <option value="2" data-i18n="step2Short">±2 шага</option>
+          <option value="3" data-i18n="step3Short">±3 шага</option>
+          <option value="999" selected data-i18n="fullChainShort">Вся цепь</option>
+        </select>
+        <button id="exitChainBtn" class="btn btn-sm btn-primary" data-i18n="exitChain">✕ Вернуть весь график</button>
+      </div>
+
+      <!-- FLOATING CANVAS HUD -->
+      <div class="canvas-hud">
+        <button id="zoomInBtn" class="hud-btn">+</button>
+        <span id="zoomPctLabel" class="hud-zoom">100%</span>
+        <button id="zoomOutBtn" class="hud-btn">−</button>
+        <div class="hud-sep"></div>
+        <button id="collapseLanesBtn" class="hud-btn pert-only" data-i18n="collapseAllLanes">⊟ Свернуть все</button>
+        <button id="expandLanesBtn" class="hud-btn pert-only" data-i18n="expandAllLanes">⊞ Развернуть все</button>
+        <select id="pertExpandLevelSelect" class="ctrl-select ctrl-select-sm pert-only"></select>
+        <select id="wbsLevelSelect" class="ctrl-select ctrl-select-xs wbs-only hidden"></select>
+        <button id="wbsShowTasksBtn" class="hud-btn wbs-only hidden" data-i18n="wbsTasksBtn">Работы</button>
+      </div>
+
+      <!-- HOVER TOOLTIP -->
+      <div id="canvasTooltip" class="canvas-tooltip hidden"></div>
+
+      <!-- DROP ZONE / LOADING OVERLAY -->
+      <div id="viewportOverlay" class="viewport-overlay">
+        <div class="drop-card" id="overlayContent"></div>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR -->
+    <aside class="inspector hidden" id="rightInspector">
+      <div class="inspector-header">
+        <div class="inspector-title" id="inspectorTitle">Свойства</div>
+        <button id="closeInspectorBtn" class="icon-close-btn">✕</button>
+      </div>
+      <div class="inspector-body" id="inspectorBody"></div>
+    </aside>
+  </div>
+
+  <!-- STATUS BAR -->
+  <footer class="statusbar">
+    <div class="status-left">
+      <span id="statTasks"></span>
+      <span class="stat-sep">•</span>
+      <span id="statEdges"></span>
+      <span class="stat-sep">•</span>
+      <span id="statCrit"></span>
+      <span class="stat-sep">•</span>
+      <span id="statPerf"></span>
+    </div>
+    <div class="status-right">
+      <span id="statHint"></span>
+    </div>
+  </footer>
+
+  <!-- MODAL: FIELDS PICKER -->
+  <dialog id="fieldsDialog" class="modal-dialog">
+    <div class="modal-header">
+      <h3 data-i18n="fieldsModalTitle">Настройка полей карточки PERT</h3>
+      <button class="icon-close-btn" data-close-dialog="fieldsDialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-hint" data-i18n="fieldsModalHint"></p>
+      <div class="modal-actions-row">
+        <input type="search" id="fieldsSearchInput" class="ctrl-input" data-i18n-ph="fieldsSearchPh">
+        <button id="fieldsResetBtn" class="btn btn-sm" data-i18n="resetDefault">По умолчанию</button>
+        <button id="fieldsClearBtn" class="btn btn-sm" data-i18n="onlyIdName">Только ID + Имя</button>
+      </div>
+      <div class="fields-columns">
+        <div class="fields-col">
+          <div class="fields-col-title" data-i18n="availableFields">Доступные поля</div>
+          <div id="availableFieldsList" class="fields-list"></div>
+        </div>
+        <div class="fields-col">
+          <div class="fields-col-title" data-i18n="selectedFields">Выбранные (порядок на карточке)</div>
+          <div id="selectedFieldsList" class="fields-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" data-close-dialog="fieldsDialog" data-i18n="cancel">Отмена</button>
+      <button id="applyFieldsBtn" class="btn btn-primary btn-sm" data-i18n="apply">Применить</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL: LOCAL PRESETS -->
+  <dialog id="presetsDialog" class="modal-dialog">
+    <div class="modal-header">
+      <h3 data-i18n="presetsModalTitle">Сохранённые виды</h3>
+      <button class="icon-close-btn" data-close-dialog="presetsDialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="preset-save-box">
+        <div class="filter-title" data-i18n="savePresetLabel">Сохранить текущий вид</div>
+        <div class="inline-row">
+          <input type="text" id="newPresetNameInput" class="ctrl-input" data-i18n-ph="presetNamePh">
+          <button id="savePresetBtn" class="btn btn-primary btn-sm" data-i18n="saveBtn">Сохранить</button>
+        </div>
+      </div>
+      <div class="filter-title" style="margin-top:12px;" data-i18n="savedPresetsTitle">Сохранённые виды</div>
+      <div id="presetsList" class="presets-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" data-close-dialog="presetsDialog" data-i18n="close">Закрыть</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL: PRINT / PDF -->
+  <dialog id="printDialog" class="modal-dialog" style="width:min(440px,92vw);">
+    <div class="modal-header">
+      <h3 data-i18n="printModalTitle">Печать / Сохранить в PDF</h3>
+      <button class="icon-close-btn" data-close-dialog="printDialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-hint" id="printModalHint"></p>
+      <div class="filter-section" style="border-bottom:none;padding-top:2px;">
+        <div class="filter-title" data-i18n="printScope">Область печати</div>
+        <label class="chk-row"><input type="radio" name="printScope" value="viewport" checked> <span data-i18n="printViewport">Текущий экран</span></label>
+        <label class="chk-row"><input type="radio" name="printScope" value="full"> <span data-i18n="printFull">Вся диаграмма целиком</span></label>
+      </div>
+      <div class="filter-section" style="border-bottom:none;">
+        <div class="filter-title" data-i18n="printStyle">Оформление</div>
+        <label class="chk-row"><input type="checkbox" id="printForceWhite" checked> <span data-i18n="printWhite">Белый фон</span></label>
+        <label class="chk-row"><input type="checkbox" id="printIncludeHeader" checked> <span data-i18n="printHeader">Добавить шапку</span></label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" data-close-dialog="printDialog" data-i18n="cancel">Отмена</button>
+      <button id="confirmPrintBtn" class="btn btn-primary btn-sm" data-i18n="printConfirm">Печать / PDF</button>
+    </div>
+  </dialog>
+
+  <!-- HIDDEN PRINT SHEET -->
+  <div id="printSheet" class="print-sheet">
+    <div id="printSheetHeader" class="print-sheet-header"></div>
+    <img id="printSheetImg" class="print-sheet-img" alt="PERT / WBS Diagram">
+  </div>
+
+  <script>/* ===== i18n.js ===== */
+/**
+ * Bilingual i18n dictionary (Russian / English) for Portable XER PERT & WBS Viewer.
+ */
+(function (global) {
+  "use strict";
+
+  const DICT = {
+    ru: {
+      appTitle: "XER PERT & WBS Viewer (Портативный)",
+      brand: "PERT / WBS",
+      openXer: "Открыть .XER",
+      openXerTitle: "Открыть локальный .xer файл (обработка в браузере, без сервера)",
+      dropHint: "Перетащите .xer файл сюда или нажмите «Открыть .XER»",
+      dropSub: "Файл обрабатывается локально в браузере и никуда не отправляется. Поддерживаются графики 10 000+ работ.",
+      parsing: "Разбор XER-графика...",
+      parseError: "Ошибка разбора XER",
+      modePert: "PERT",
+      modeWbs: "WBS",
+      groupBy: "Группировка:",
+      noGrouping: "Без группировки",
+      wbsUpTo: (lvl, cnt) => `WBS до ур. ${lvl} (${cnt} гр.)`,
+      codePrefix: "Код: ",
+      fieldsBtn: "Поля",
+      fieldsTitle: "Выбрать поля для отображения на карточке",
+      settingsBtn: "Настройки ▾",
+      settingsTitle: "Настройки связей, цвета и сохранённые виды",
+      edgeMode: "Режим связей",
+      edgeAuto: "Авто (умный)",
+      edgeTrace: "Только при клике",
+      edgeCritical: "Только критические",
+      edgeIntergroup: "Только межгрупповые",
+      edgeAll: "Все связи",
+      edgeNone: "Скрыть",
+      traceDepth: "Глубина цепочки",
+      step1: "1 шаг",
+      step2: "2 шага",
+      step3: "3 шага",
+      fullChain: "Вся цепочка",
+      step1Short: "±1 шаг",
+      step2Short: "±2 шага",
+      step3Short: "±3 шага",
+      fullChainShort: "Вся цепь",
+      simplifyEdges: "Убрать избыточные связи",
+      colorBy: "Цвет карточек",
+      colorCritical: "Критичность",
+      colorStatus: "Статус",
+      colorWbs: "WBS",
+      presetsBtn: "Сохранённые виды",
+      pngBtn: "PNG",
+      fitTitle: "Поместить всё в экран (F)",
+      pdfBtn: "PDF",
+      pdfTitle: "Печать или сохранение в PDF",
+      themeToDark: "Тёмная",
+      themeToLight: "Белая",
+      themeTitle: "Переключить тему (Светлая / Тёмная)",
+      tabWbs: "WBS дерево",
+      tabFilters: "Фильтры и коды",
+      wbsSearchPh: "Поиск по WBS...",
+      all: "Все",
+      none: "Снять",
+      expand: "Раскрыть",
+      collapse: "Свернуть",
+      toLevelPh: "До ур...",
+      toLevel: (lvl) => `До L${lvl}`,
+      allLevelsShort: "Все ур.",
+      allLevels: "Все уровни",
+      searchTask: "Поиск работы",
+      searchTaskPh: "Код или название работы...",
+      quickFilters: "Быстрые фильтры",
+      criticalOnly: "Только критические",
+      milestonesOnly: "Только вехи (Milestones)",
+      totalFloatLe: "Total Float ≤",
+      anyPh: "любой",
+      daysShort: "дн.",
+      dayLetter: "д",
+      status: "Статус",
+      statusNotStarted: "Not Started",
+      statusInProgress: "In Progress",
+      statusCompleted: "Completed",
+      activityCodes: "Activity Codes",
+      resetAll: "Сбросить всё",
+      noCodes: "В этом XER нет Activity Codes",
+      collapseAllLanes: "⊟ Свернуть все",
+      expandAllLanes: "⊞ Развернуть все",
+      expandToPh: "Развернуть до...",
+      expandCodePh: "Развернуть код...",
+      allCodes: "Все коды",
+      onlyCode: (name) => `Только: ${name}`,
+      levelOpt: (lvl) => `Уровень L${lvl}`,
+      allCards: "Все карточки",
+      wbsTasksBtn: "Работы",
+      wbsTasksTitle: "Показывать работы внутри WBS-блоков",
+      exitChain: "✕ Вернуть весь график",
+      chainBanner: (code, name, cnt) => `Цепочка: ${code} — ${name} (${cnt} раб.)`,
+      statTasks: (v, t) => `Работ: ${v} / ${t}`,
+      statEdges: (n) => `Связей: ${n}`,
+      statCrit: (n) => `Критических: ${n}`,
+      statPerf: (ms) => `Layout: ${ms} ms`,
+      hintDefault: "Клик — подсветить связи • 2×клик по работе — изолировать её цепочку",
+      hintLarge: "Большой график: показаны критические связи • Клик — подсветка, 2×клик — только цепочка",
+      hintChain: "Режим цепочки: показаны все связи работы • Esc — вернуть весь график",
+      properties: "Свойства",
+      isolateChainBtn: "⛓ Показать только цепочку этой работы",
+      criticalPill: "Критический",
+      nonCriticalPill: "Не критический",
+      milestonePill: "Веха",
+      critShort: "Крит",
+      wbsLabel: "WBS",
+      startFinish: "Начало / Конец",
+      earlyDates: "Ранние (ES/EF)",
+      lateDates: "Поздние (LS/LF)",
+      duration: "Длительность",
+      planRemDur: (o, r) => `План: ${o} дн. | Ост.: ${r} дн.`,
+      floats: "Резервы",
+      progress: "Готовность",
+      taskType: "Тип",
+      constraint: "Ограничение",
+      udfTitle: "Пользовательские поля (UDF)",
+      predecessors: (n) => `Предшественники (${n})`,
+      successors: (n) => `Последователи (${n})`,
+      empty: "Нет",
+      openWbsInPert: "Открыть эту ветку в PERT",
+      wbsCode: "Код WBS",
+      level: "Уровень",
+      path: "Путь",
+      dates: "Даты",
+      tasksTotal: "Работ всего",
+      directTasks: (total, direct) => `${total} (прямых: ${direct})`,
+      criticalTasks: "Критических",
+      tasksInWbs: (n) => `Работы в этом WBS (${n})`,
+      shownFirst: (lim, tot) => `Показаны первые ${lim} из ${tot} работ`,
+      fieldsModalTitle: "Настройка полей карточки PERT",
+      fieldsModalHint: "Отметьте поля, которые нужно отображать на карточках, и настройте их порядок стрелками.",
+      fieldsSearchPh: "Поиск поля, кода или UDF...",
+      resetDefault: "По умолчанию",
+      onlyIdName: "Только ID + Имя",
+      availableFields: "Доступные поля",
+      selectedFields: "Выбранные (порядок на карточке)",
+      onlyIdNameNote: "Только ID и Название работы",
+      cancel: "Отмена",
+      apply: "Применить",
+      close: "Закрыть",
+      presetsModalTitle: "Сохранённые виды (локально в браузере)",
+      savePresetLabel: "Сохранить текущий вид для этого файла",
+      presetNamePh: "Например: Критический путь — Фундамент",
+      saveBtn: "Сохранить",
+      savedPresetsTitle: "Сохранённые виды",
+      noPresets: "Пока нет сохранённых видов",
+      openBtn: "Открыть",
+      printModalTitle: "Печать / Сохранить в PDF",
+      printModalHint: "В открывшемся окне печати выберите принтер <b>«Сохранить как PDF»</b> (рекомендуется альбомная ориентация, A4 или A3).",
+      printScope: "Область печати",
+      printViewport: "Текущий экран (как сейчас видно)",
+      printFull: "Вся диаграмма целиком (автоподгонка)",
+      printStyle: "Оформление",
+      printWhite: "Белый фон (экономия тонера / чистый PDF)",
+      printHeader: "Добавить шапку (проект, дата, статистика)",
+      printConfirm: "Печать / PDF",
+      pertDiagram: "PERT-диаграмма",
+      wbsDiagram: "WBS-структура",
+      allTasksLane: "Все работы",
+      noWbsLane: "(Без WBS)",
+      noCodeLane: "(Не задан код)",
+      directLaneSuffix: " (прямые работы)",
+      untitled: "(без названия)",
+      tasksShort: "раб.",
+      critShortDot: "крит.",
+      collapsedTag: " (свёрнуто)",
+      clickToToggleGroup: (collapsed, n) => `Кликните, чтобы ${collapsed ? "развернуть" : "свернуть"} группу (${n} раб.)`,
+      wbsTasksCount: (tot, crit) => `Работ: ${tot}` + (crit ? ` (крит: ${crit})` : ""),
+      moreTasks: (n) => `+ ещё ${n} работ...`,
+      tooltipMeta: (s, f, d, tf, pct) => `${s} → ${f} | Длит: ${d}д | TF: ${tf}д | ${pct}%`,
+      wbsTooltip: (path, tot, crit) => `${path}\nРабот: ${tot}, Критических: ${crit}`,
+      catBasic: "Базовые",
+      catWbs: "WBS",
+      catDates: "Даты",
+      catOther: "Прочее",
+      catCodes: "Activity Codes",
+      catUdf: "UDF",
+      codeTag: "[Код] ",
+      udfTag: "[UDF] ",
+      fields: {
+        start_finish: ["Даты (Start — Finish)", "Даты"],
+        start: ["Дата начала (Start)", "Начало"],
+        finish: ["Дата окончания (Finish)", "Конец"],
+        orig_dur: ["Длительность план (Orig Dur)", "Длит."],
+        rem_dur: ["Остаток длит. (Rem Dur)", "Ост."],
+        tf: ["Общий резерв (Total Float)", "TF"],
+        ff: ["Свободный резерв (Free Float)", "FF"],
+        pct: ["Готовность (% Complete)", "%"],
+        status: ["Статус (Status)", "Статус"],
+        wbs: ["WBS (название)", "WBS"],
+        wbs_code: ["WBS (код)", "WBS код"],
+        early_dates: ["Ранние даты (ES — EF)", "ES-EF"],
+        late_dates: ["Поздние даты (LS — LF)", "LS-LF"],
+        act_dates: ["Факт. даты (AS — AF)", "Факт"],
+        type: ["Тип работы (Task Type)", "Тип"],
+        cstr: ["Ограничение (Constraint)", "Огр."],
+        float_path: ["Float Path", "FPath"],
+      },
+    },
+    en: {
+      appTitle: "XER PERT & WBS Viewer (Portable)",
+      brand: "PERT / WBS",
+      openXer: "Open .XER",
+      openXerTitle: "Open a local .xer file (processed in-browser, no server required)",
+      dropHint: "Drop a .xer file here or click \"Open .XER\"",
+      dropSub: "Files are parsed 100% locally in your browser and never leave your PC. Supports 10,000+ activities.",
+      parsing: "Parsing XER schedule...",
+      parseError: "Failed to parse XER",
+      modePert: "PERT",
+      modeWbs: "WBS",
+      groupBy: "Group by:",
+      noGrouping: "No grouping",
+      wbsUpTo: (lvl, cnt) => `WBS to L${lvl} (${cnt} grp)`,
+      codePrefix: "Code: ",
+      fieldsBtn: "Fields",
+      fieldsTitle: "Choose fields displayed on PERT cards",
+      settingsBtn: "Settings ▾",
+      settingsTitle: "Relationship, color, and saved view settings",
+      edgeMode: "Relationships",
+      edgeAuto: "Auto (smart)",
+      edgeTrace: "Trace on click",
+      edgeCritical: "Critical only",
+      edgeIntergroup: "Inter-group only",
+      edgeAll: "All links",
+      edgeNone: "Hide links",
+      traceDepth: "Trace depth",
+      step1: "1 step",
+      step2: "2 steps",
+      step3: "3 steps",
+      fullChain: "Full chain",
+      step1Short: "±1 step",
+      step2Short: "±2 steps",
+      step3Short: "±3 steps",
+      fullChainShort: "Full chain",
+      simplifyEdges: "Hide redundant (transitive) links",
+      colorBy: "Card color",
+      colorCritical: "Criticality",
+      colorStatus: "Status",
+      colorWbs: "WBS",
+      presetsBtn: "Saved views",
+      pngBtn: "PNG",
+      fitTitle: "Fit to screen (F)",
+      pdfBtn: "PDF",
+      pdfTitle: "Print or Save as PDF",
+      themeToDark: "Dark",
+      themeToLight: "Light",
+      themeTitle: "Switch theme (Light / Dark)",
+      tabWbs: "WBS Tree",
+      tabFilters: "Filters & Codes",
+      wbsSearchPh: "Search WBS...",
+      all: "All",
+      none: "None",
+      expand: "Expand",
+      collapse: "Collapse",
+      toLevelPh: "Level...",
+      toLevel: (lvl) => `To L${lvl}`,
+      allLevelsShort: "All",
+      allLevels: "All levels",
+      searchTask: "Search activity",
+      searchTaskPh: "Activity ID or name...",
+      quickFilters: "Quick filters",
+      criticalOnly: "Critical only",
+      milestonesOnly: "Milestones only",
+      totalFloatLe: "Total Float ≤",
+      anyPh: "any",
+      daysShort: "d",
+      dayLetter: "d",
+      status: "Status",
+      statusNotStarted: "Not Started",
+      statusInProgress: "In Progress",
+      statusCompleted: "Completed",
+      activityCodes: "Activity Codes",
+      resetAll: "Reset all",
+      noCodes: "No Activity Codes in this XER",
+      collapseAllLanes: "⊟ Collapse all",
+      expandAllLanes: "⊞ Expand all",
+      expandToPh: "Expand to...",
+      expandCodePh: "Expand code...",
+      allCodes: "All codes",
+      onlyCode: (name) => `Only: ${name}`,
+      levelOpt: (lvl) => `Level L${lvl}`,
+      allCards: "All cards",
+      wbsTasksBtn: "Tasks",
+      wbsTasksTitle: "Show activities inside WBS boxes",
+      exitChain: "✕ Show full schedule",
+      chainBanner: (code, name, cnt) => `Chain: ${code} — ${name} (${cnt} tasks)`,
+      statTasks: (v, t) => `Tasks: ${v} / ${t}`,
+      statEdges: (n) => `Links: ${n}`,
+      statCrit: (n) => `Critical: ${n}`,
+      statPerf: (ms) => `Layout: ${ms} ms`,
+      hintDefault: "Click — highlight links • Double-click task — isolate its chain",
+      hintLarge: "Large schedule: critical links shown • Click — trace, Double-click — isolate chain",
+      hintChain: "Chain mode: all links for this activity shown • Esc — return to full schedule",
+      properties: "Properties",
+      isolateChainBtn: "⛓ Isolate this activity's chain",
+      criticalPill: "Critical",
+      nonCriticalPill: "Non-Critical",
+      milestonePill: "Milestone",
+      critShort: "Crit",
+      wbsLabel: "WBS",
+      startFinish: "Start / Finish",
+      earlyDates: "Early (ES/EF)",
+      lateDates: "Late (LS/LF)",
+      duration: "Duration",
+      planRemDur: (o, r) => `Orig: ${o}d | Rem: ${r}d`,
+      floats: "Floats",
+      progress: "Progress",
+      taskType: "Type",
+      constraint: "Constraint",
+      udfTitle: "User Defined Fields (UDF)",
+      predecessors: (n) => `Predecessors (${n})`,
+      successors: (n) => `Successors (${n})`,
+      empty: "None",
+      openWbsInPert: "Open this WBS branch in PERT",
+      wbsCode: "WBS Code",
+      level: "Level",
+      path: "Path",
+      dates: "Dates",
+      tasksTotal: "Total tasks",
+      directTasks: (total, direct) => `${total} (direct: ${direct})`,
+      criticalTasks: "Critical",
+      tasksInWbs: (n) => `Activities in this WBS (${n})`,
+      shownFirst: (lim, tot) => `Showing first ${lim} of ${tot} activities`,
+      fieldsModalTitle: "PERT Card Fields",
+      fieldsModalHint: "Check the fields to display on activity cards and arrange their order with arrows.",
+      fieldsSearchPh: "Search field, code, or UDF...",
+      resetDefault: "Default",
+      onlyIdName: "ID + Name only",
+      availableFields: "Available fields",
+      selectedFields: "Selected (card order)",
+      onlyIdNameNote: "Activity ID & Name only",
+      cancel: "Cancel",
+      apply: "Apply",
+      close: "Close",
+      presetsModalTitle: "Saved Views (local browser storage)",
+      savePresetLabel: "Save current view for this schedule",
+      presetNamePh: "e.g., Critical Path — Foundation",
+      saveBtn: "Save",
+      savedPresetsTitle: "Saved views",
+      noPresets: "No saved views yet",
+      openBtn: "Open",
+      printModalTitle: "Print / Save as PDF",
+      printModalHint: "In the print dialog choose <b>\"Save as PDF\"</b> (Landscape, A4 or A3 recommended).",
+      printScope: "Print area",
+      printViewport: "Current screen view",
+      printFull: "Entire diagram (auto-fit)",
+      printStyle: "Appearance",
+      printWhite: "White background (clean PDF / saves ink)",
+      printHeader: "Include header (project, date, stats)",
+      printConfirm: "Print / PDF",
+      pertDiagram: "PERT Diagram",
+      wbsDiagram: "WBS Hierarchy",
+      allTasksLane: "All activities",
+      noWbsLane: "(No WBS)",
+      noCodeLane: "(Unassigned)",
+      directLaneSuffix: " (direct tasks)",
+      untitled: "(untitled)",
+      tasksShort: "tasks",
+      critShortDot: "crit.",
+      collapsedTag: " (collapsed)",
+      clickToToggleGroup: (collapsed, n) => `Click to ${collapsed ? "expand" : "collapse"} group (${n} tasks)`,
+      wbsTasksCount: (tot, crit) => `Tasks: ${tot}` + (crit ? ` (crit: ${crit})` : ""),
+      moreTasks: (n) => `+ ${n} more tasks...`,
+      tooltipMeta: (s, f, d, tf, pct) => `${s} → ${f} | Dur: ${d}d | TF: ${tf}d | ${pct}%`,
+      wbsTooltip: (path, tot, crit) => `${path}\nTasks: ${tot}, Critical: ${crit}`,
+      catBasic: "Basic",
+      catWbs: "WBS",
+      catDates: "Dates",
+      catOther: "Other",
+      catCodes: "Activity Codes",
+      catUdf: "UDF",
+      codeTag: "[Code] ",
+      udfTag: "[UDF] ",
+      fields: {
+        start_finish: ["Dates (Start — Finish)", "Dates"],
+        start: ["Start Date", "Start"],
+        finish: ["Finish Date", "Finish"],
+        orig_dur: ["Original Duration", "Orig"],
+        rem_dur: ["Remaining Duration", "Rem"],
+        tf: ["Total Float", "TF"],
+        ff: ["Free Float", "FF"],
+        pct: ["% Complete", "%"],
+        status: ["Status", "Status"],
+        wbs: ["WBS Name", "WBS"],
+        wbs_code: ["WBS Code", "WBS ID"],
+        early_dates: ["Early Dates (ES — EF)", "ES-EF"],
+        late_dates: ["Late Dates (LS — LF)", "LS-LF"],
+        act_dates: ["Actual Dates (AS — AF)", "Actual"],
+        type: ["Activity Type", "Type"],
+        cstr: ["Constraint", "Cstr"],
+        float_path: ["Float Path", "FPath"],
+      },
+    },
+  };
+
+  let currentLang = localStorage.getItem("pert_portable_lang") || "ru";
+  if (!DICT[currentLang]) currentLang = "ru";
+
+  function t(key, ...args) {
+    const val = DICT[currentLang][key] ?? DICT.en[key] ?? key;
+    return typeof val === "function" ? val(...args) : val;
+  }
+
+  function fieldMeta(fieldKey) {
+    return (DICT[currentLang].fields && DICT[currentLang].fields[fieldKey]) || [fieldKey, fieldKey];
+  }
+
+  function setLang(lang) {
+    if (!DICT[lang]) return;
+    currentLang = lang;
+    localStorage.setItem("pert_portable_lang", lang);
+    document.documentElement.lang = lang;
+  }
+
+  function getLang() {
+    return currentLang;
+  }
+
+  global.I18N = { t, fieldMeta, setLang, getLang };
+})(window);
+
+
+/* ===== xer_parser.js ===== */
+/**
+ * Pure JavaScript Primavera P6 .XER parser for the Portable Browser Edition.
+ * Handles UTF-8, Windows-1251 (Russian P6 default), and Windows-1252 automatically.
+ * Optimized for 10,000+ activities in < 1 second directly inside the browser.
+ */
+(function (global) {
+  "use strict";
+
+  const STATUS_MAP = {
+    TK_NotStart: "Not Started",
+    TK_Active: "In Progress",
+    TK_Complete: "Completed",
+  };
+
+  const TASK_TYPE_MAP = {
+    TT_Task: "Task Dependent",
+    TT_Rsrc: "Resource Dependent",
+    TT_LOE: "Level of Effort",
+    TT_Mile: "Start Milestone",
+    TT_FinMile: "Finish Milestone",
+    TT_WBS: "WBS Summary",
+  };
+
+  const PRED_TYPE_MAP = {
+    PR_FS: "FS",
+    PR_SS: "SS",
+    PR_FF: "FF",
+    PR_SF: "SF",
+  };
+
+  const TARGET_TABLES = new Set([
+    "PROJECT", "CALENDAR", "PROJWBS", "ACTVTYPE", "ACTVCODE",
+    "TASKACTV", "UDFTYPE", "UDFVALUE", "TASK", "TASKPRED",
+  ]);
+
+  function decodeXerBuffer(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+      return { text: new TextDecoder("utf-8").decode(bytes.subarray(3)), encoding: "utf-8-bom" };
+    }
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      return { text, encoding: "utf-8" };
+    } catch (_) {}
+    try {
+      const text = new TextDecoder("windows-1251", { fatal: false }).decode(bytes);
+      return { text, encoding: "windows-1251" };
+    } catch (_) {}
+    return { text: new TextDecoder("iso-8859-1").decode(bytes), encoding: "latin1" };
+  }
+
+  function toFloat(v) {
+    if (!v) return null;
+    const n = parseFloat(v.replace(",", "."));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function shortDate(v) {
+    return v && v.length >= 10 ? v.slice(0, 10) : (v || "");
+  }
+
+  function p6ColorToHex(val) {
+    if (!val) return "";
+    val = val.trim();
+    if (val.startsWith("#") && (val.length === 4 || val.length === 7)) return val;
+    const n = parseInt(val, 10);
+    if (!Number.isFinite(n) || n < 0) return "";
+    const r = n & 0xff;
+    const g = (n >> 8) & 0xff;
+    const b = (n >> 16) & 0xff;
+    return "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+
+  function parseXerArrayBuffer(arrayBuffer, filename) {
+    const { text, encoding } = decodeXerBuffer(arrayBuffer);
+    const lines = text.split(/\r?\n/);
+
+    const tables = new Map();
+    let curName = null;
+    let curCols = null;
+    let curRows = null;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line) continue;
+      if (line.startsWith("%T\t")) {
+        const name = line.slice(3).trim();
+        if (TARGET_TABLES.has(name)) {
+          curName = name;
+          curCols = [];
+          curRows = [];
+          tables.set(name, { cols: curCols, rows: curRows });
+        } else {
+          curName = null;
+        }
+      } else if (curName !== null) {
+        if (line.startsWith("%F\t")) {
+          const parts = line.slice(3).split("\t");
+          for (let j = 0; j < parts.length; j++) curCols.push(parts[j]);
+        } else if (line.startsWith("%R\t")) {
+          curRows.push(line.slice(3).split("\t"));
+        }
+      }
+    }
+
+    function getTable(name) {
+      const tbl = tables.get(name);
+      if (!tbl) return { cmap: {}, rows: [] };
+      const cmap = {};
+      for (let i = 0; i < tbl.cols.length; i++) cmap[tbl.cols[i]] = i;
+      return { cmap, rows: tbl.rows };
+    }
+
+    function get(row, cmap, key) {
+      const idx = cmap[key];
+      return idx !== undefined && idx < row.length ? row[idx] : "";
+    }
+
+    // 1. Projects
+    const projT = getTable("PROJECT");
+    const projects = projT.rows.map((row) => ({
+      id: get(row, projT.cmap, "proj_id"),
+      short_name: get(row, projT.cmap, "proj_short_name"),
+      data_date: shortDate(get(row, projT.cmap, "last_recalc_date")),
+      plan_start: shortDate(get(row, projT.cmap, "plan_start_date")),
+      plan_end: shortDate(get(row, projT.cmap, "plan_end_date")),
+    }));
+
+    // 2. Calendars
+    const calT = getTable("CALENDAR");
+    const calHours = new Map();
+    let defaultDayHr = 8.0;
+    for (const row of calT.rows) {
+      const cid = get(row, calT.cmap, "clndr_id");
+      let hr = toFloat(get(row, calT.cmap, "day_hr_cnt")) || 8.0;
+      if (hr <= 0) hr = 8.0;
+      calHours.set(cid, hr);
+      if (get(row, calT.cmap, "default_flag") === "Y") defaultDayHr = hr;
+    }
+
+    // 3. WBS
+    const wbsT = getTable("PROJWBS");
+    const wbsById = new Map();
+    const wbsList = [];
+    for (const row of wbsT.rows) {
+      const wid = get(row, wbsT.cmap, "wbs_id");
+      if (!wid) continue;
+      const item = {
+        id: wid,
+        parent_id: get(row, wbsT.cmap, "parent_wbs_id"),
+        proj_id: get(row, wbsT.cmap, "proj_id"),
+        code: get(row, wbsT.cmap, "wbs_short_name"),
+        name: get(row, wbsT.cmap, "wbs_name"),
+        seq: toFloat(get(row, wbsT.cmap, "seq_num")) || 0,
+        is_root: get(row, wbsT.cmap, "proj_node_flag") === "Y",
+        level: 0,
+        path: "",
+        path_ids: [],
+        task_count: 0,
+        total_task_count: 0,
+        critical_count: 0,
+        start: "",
+        finish: "",
+      };
+      wbsById.set(wid, item);
+      wbsList.push(item);
+    }
+
+    function resolveWbs(wid, visited) {
+      const item = wbsById.get(wid);
+      if (!item) return { level: 0, path_ids: [], names: [] };
+      if (item.path_ids.length > 0) return { level: item.level, path_ids: item.path_ids, names: item.path.split(" / ") };
+      if (!visited) visited = new Set();
+      const label = item.name || item.code || wid;
+      if (visited.has(wid)) return { level: 0, path_ids: [wid], names: [label] };
+      visited.add(wid);
+      const pid = item.parent_id;
+      if (pid && wbsById.has(pid) && pid !== wid) {
+        const p = resolveWbs(pid, visited);
+        item.level = p.level + 1;
+        item.path_ids = p.path_ids.concat(wid);
+        const names = p.names.concat(label);
+        item.path = names.join(" / ");
+        return { level: item.level, path_ids: item.path_ids, names };
+      }
+      item.level = 0;
+      item.path_ids = [wid];
+      item.path = label;
+      return { level: 0, path_ids: [wid], names: [label] };
+    }
+
+    let maxWbsLevel = 0;
+    for (const w of wbsList) {
+      const r = resolveWbs(w.id);
+      if (r.level > maxWbsLevel) maxWbsLevel = r.level;
+    }
+    wbsList.sort((a, b) => (a.level - b.level) || (a.seq - b.seq) || a.code.localeCompare(b.code));
+
+    // 4. Activity Codes
+    const atT = getTable("ACTVTYPE");
+    const codeTypes = [];
+    const codeTypeMap = new Map();
+    for (const row of atT.rows) {
+      const tid = get(row, atT.cmap, "actv_code_type_id");
+      if (!tid) continue;
+      const ct = {
+        id: tid,
+        name: get(row, atT.cmap, "actv_code_type"),
+        scope: get(row, atT.cmap, "actv_code_type_scope"),
+        seq: toFloat(get(row, atT.cmap, "seq_num")) || 0,
+        values: [],
+      };
+      codeTypes.push(ct);
+      codeTypeMap.set(tid, ct);
+    }
+    codeTypes.sort((a, b) => (a.seq - b.seq) || a.name.localeCompare(b.name));
+
+    const acT = getTable("ACTVCODE");
+    const codeValMap = new Map();
+    for (const row of acT.rows) {
+      const cid = get(row, acT.cmap, "actv_code_id");
+      const tid = get(row, acT.cmap, "actv_code_type_id");
+      if (!cid || !codeTypeMap.has(tid)) continue;
+      const cv = {
+        id: cid,
+        type_id: tid,
+        parent_id: get(row, acT.cmap, "parent_actv_code_id"),
+        short: get(row, acT.cmap, "short_name"),
+        name: get(row, acT.cmap, "actv_code_name"),
+        color: p6ColorToHex(get(row, acT.cmap, "color")),
+        seq: toFloat(get(row, acT.cmap, "seq_num")) || 0,
+      };
+      codeValMap.set(cid, cv);
+      codeTypeMap.get(tid).values.push(cv);
+    }
+    for (const ct of codeTypes) {
+      ct.values.sort((a, b) => (a.seq - b.seq) || a.short.localeCompare(b.short));
+    }
+
+    const taT = getTable("TASKACTV");
+    const taskCodes = new Map();
+    for (const row of taT.rows) {
+      const taskId = get(row, taT.cmap, "task_id");
+      const tid = get(row, taT.cmap, "actv_code_type_id");
+      const cid = get(row, taT.cmap, "actv_code_id");
+      if (taskId && tid && cid && codeValMap.has(cid)) {
+        let d = taskCodes.get(taskId);
+        if (!d) { d = {}; taskCodes.set(taskId, d); }
+        d[tid] = cid;
+      }
+    }
+
+    // 5. UDFs (TASK only)
+    const utT = getTable("UDFTYPE");
+    const udfTypes = [];
+    const udfTypeIds = new Set();
+    for (const row of utT.rows) {
+      if (get(row, utT.cmap, "table_name") !== "TASK") continue;
+      const uid = get(row, utT.cmap, "udf_type_id");
+      if (!uid) continue;
+      udfTypeIds.add(uid);
+      udfTypes.push({
+        id: uid,
+        name: get(row, utT.cmap, "udf_type_label") || get(row, utT.cmap, "udf_type_name"),
+        data_type: get(row, utT.cmap, "logical_data_type"),
+      });
+    }
+
+    const uvT = getTable("UDFVALUE");
+    const taskUdfs = new Map();
+    for (const row of uvT.rows) {
+      const uid = get(row, uvT.cmap, "udf_type_id");
+      if (!udfTypeIds.has(uid)) continue;
+      const fk = get(row, uvT.cmap, "fk_id");
+      if (!fk) continue;
+      const val = get(row, uvT.cmap, "udf_text")
+        || get(row, uvT.cmap, "udf_number")
+        || shortDate(get(row, uvT.cmap, "udf_date"))
+        || get(row, uvT.cmap, "udf_code_id");
+      if (val !== "") {
+        let d = taskUdfs.get(fk);
+        if (!d) { d = {}; taskUdfs.set(fk, d); }
+        d[uid] = val;
+      }
+    }
+
+    // 6. Tasks
+    const tT = getTable("TASK");
+    const tasks = [];
+    const taskIdSet = new Set();
+    for (const row of tT.rows) {
+      const tid = get(row, tT.cmap, "task_id");
+      if (!tid) continue;
+      taskIdSet.add(tid);
+      const dayHr = calHours.get(get(row, tT.cmap, "clndr_id")) || defaultDayHr;
+      const origHr = toFloat(get(row, tT.cmap, "target_drtn_hr_cnt")) || 0;
+      const remHr = toFloat(get(row, tT.cmap, "remain_drtn_hr_cnt")) || 0;
+      const tfHr = toFloat(get(row, tT.cmap, "total_float_hr_cnt"));
+      const ffHr = toFloat(get(row, tT.cmap, "free_float_hr_cnt"));
+
+      const origDur = Math.round((origHr / dayHr) * 10) / 10;
+      const remDur = Math.round((remHr / dayHr) * 10) / 10;
+      const tf = tfHr !== null ? Math.round((tfHr / dayHr) * 10) / 10 : null;
+      const ff = ffHr !== null ? Math.round((ffHr / dayHr) * 10) / 10 : null;
+
+      const statusRaw = get(row, tT.cmap, "status_code");
+      const status = STATUS_MAP[statusRaw] || statusRaw;
+      const ttypeRaw = get(row, tT.cmap, "task_type");
+      const isMile = ttypeRaw === "TT_Mile" || ttypeRaw === "TT_FinMile";
+
+      const actS = shortDate(get(row, tT.cmap, "act_start_date"));
+      const actE = shortDate(get(row, tT.cmap, "act_end_date"));
+      const earlyS = shortDate(get(row, tT.cmap, "early_start_date"));
+      const earlyE = shortDate(get(row, tT.cmap, "early_end_date"));
+      const lateS = shortDate(get(row, tT.cmap, "late_start_date"));
+      const lateE = shortDate(get(row, tT.cmap, "late_end_date"));
+      const targS = shortDate(get(row, tT.cmap, "target_start_date"));
+      const targE = shortDate(get(row, tT.cmap, "target_end_date"));
+
+      const effStart = actS || earlyS || targS;
+      const effFinish = actE || earlyE || targE;
+
+      const physPct = toFloat(get(row, tT.cmap, "phys_complete_pct"));
+      let pct = 0;
+      if (statusRaw === "TK_Complete") pct = 100;
+      else if (statusRaw === "TK_NotStart") pct = 0;
+      else if (physPct !== null && physPct > 0) pct = Math.round(physPct * 10) / 10;
+      else if (origHr > 0) pct = Math.round(Math.max(0, Math.min(100, (1 - remHr / origHr) * 100)) * 10) / 10;
+
+      const driving = get(row, tT.cmap, "driving_path_flag") === "Y";
+      const critical = driving || (tf !== null && tf <= 0 && statusRaw !== "TK_Complete");
+
+      const wbsId = get(row, tT.cmap, "wbs_id");
+      const wObj = wbsById.get(wbsId);
+      if (wObj) {
+        wObj.task_count++;
+        if (critical) wObj.critical_count++;
+        if (effStart && (!wObj.start || effStart < wObj.start)) wObj.start = effStart;
+        if (effFinish && (!wObj.finish || effFinish > wObj.finish)) wObj.finish = effFinish;
+      }
+
+      tasks.push({
+        id: tid,
+        code: get(row, tT.cmap, "task_code"),
+        name: get(row, tT.cmap, "task_name"),
+        wbs_id: wbsId,
+        proj_id: get(row, tT.cmap, "proj_id"),
+        status,
+        type: TASK_TYPE_MAP[ttypeRaw] || ttypeRaw,
+        mile: isMile,
+        start: effStart,
+        finish: effFinish,
+        early_start: earlyS,
+        early_finish: earlyE,
+        late_start: lateS,
+        late_finish: lateE,
+        act_start: actS,
+        act_finish: actE,
+        orig_dur: origDur,
+        rem_dur: remDur,
+        tf,
+        ff,
+        pct,
+        driving,
+        crit: critical,
+        cstr: get(row, tT.cmap, "cstr_type"),
+        cstr_date: shortDate(get(row, tT.cmap, "cstr_date")),
+        float_path: get(row, tT.cmap, "float_path"),
+        codes: taskCodes.get(tid) || {},
+        udfs: taskUdfs.get(tid) || {},
+      });
+    }
+
+    // Roll up WBS stats bottom-up
+    const descWbs = [...wbsList].sort((a, b) => b.level - a.level);
+    for (const w of descWbs) {
+      w.total_task_count += w.task_count;
+      if (w.parent_id && wbsById.has(w.parent_id) && w.parent_id !== w.id) {
+        const p = wbsById.get(w.parent_id);
+        p.total_task_count += w.total_task_count;
+        p.critical_count += w.critical_count;
+        if (w.start && (!p.start || w.start < p.start)) p.start = w.start;
+        if (w.finish && (!p.finish || w.finish > p.finish)) p.finish = w.finish;
+      }
+    }
+
+    // 7. Relationships
+    const pT = getTable("TASKPRED");
+    const edges = [];
+    for (const row of pT.rows) {
+      const succId = get(row, pT.cmap, "task_id");
+      const predId = get(row, pT.cmap, "pred_task_id");
+      if (!taskIdSet.has(predId) || !taskIdSet.has(succId) || predId === succId) continue;
+      const ptype = PRED_TYPE_MAP[get(row, pT.cmap, "pred_type")] || "FS";
+      const lagHr = toFloat(get(row, pT.cmap, "lag_hr_cnt")) || 0;
+      const lagDays = lagHr ? Math.round((lagHr / defaultDayHr) * 10) / 10 : 0;
+      edges.push([predId, succId, ptype, lagDays]);
+    }
+
+    return {
+      meta: {
+        filename: filename || "schedule.xer",
+        encoding,
+        task_count: tasks.length,
+        edge_count: edges.length,
+        wbs_count: wbsList.length,
+        max_wbs_level: maxWbsLevel,
+        projects,
+      },
+      wbs: wbsList,
+      code_types: codeTypes,
+      udf_types: udfTypes,
+      tasks,
+      edges,
+    };
+  }
+
+  global.parseXerArrayBuffer = parseXerArrayBuffer;
+})(window);
+
+
+/* ===== canvas_pert.js ===== */
+/**
+ * High-performance HTML5 Canvas 2D PERT Diagram Engine.
+ * Designed for 10,000+ activities with viewport culling, LOD,
+ * sticky collapsible swimlane headers, transitive edge reduction, and click-to-trace.
+ */
+(function (global) {
+  "use strict";
+
+  const PALETTE = [
+    "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899",
+    "#06b6d4", "#f97316", "#84cc16", "#6366f1", "#14b8a6",
+    "#e11d48", "#0ea5e9", "#a855f7", "#22c55e", "#eab308",
+  ];
+
+  function hashColor(str) {
+    if (!str) return "#64748b";
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return PALETTE[Math.abs(h) % PALETTE.length];
+  }
+
+  function truncateText(ctx, text, maxW) {
+    if (!text || maxW <= 4) return "";
+    if (ctx.measureText(text).width <= maxW) return text;
+    let lo = 0, hi = text.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ctx.measureText(text.slice(0, mid) + "…").width <= maxW) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo > 0 ? text.slice(0, lo) + "…" : "";
+  }
+
+  class PertCanvasEngine {
+    constructor(canvas, callbacks) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d", { alpha: false });
+      this.cb = callbacks || {};
+
+      // Camera
+      this.tx = 250;
+      this.ty = 20;
+      this.scale = 0.85;
+      this.minScale = 0.05;
+      this.maxScale = 2.5;
+
+      // Graph state
+      this.lanes = [];
+      this.nodes = [];
+      this.nodeById = new Map();
+      this.edges = [];
+      this.activeEdges = [];
+      this.predsMap = new Map();
+      this.succsMap = new Map();
+      this.collapsedLanes = new Set();
+
+      // View options
+      this.edgeMode = "auto";
+      this.traceDepth = 2;
+      this.reduceTransitive = false;
+      this.colorBy = "critical";
+      this.selectedFields = [];
+      this.fieldAccessor = null;
+      this.colorAccessor = null;
+      this.laneAccessor = null;
+
+      // Interaction state
+      this.selectedTaskId = null;
+      this.hoveredTaskId = null;
+      this.hoveredLaneKey = null;
+      this.tracedNodes = new Set();
+      this.tracedPredEdges = new Set();
+      this.tracedSuccEdges = new Set();
+
+      this.cardW = 248;
+      this.cardH = 88;
+      this.gapX = 64;
+      this.gapY = 16;
+      this.stickyHeaderW = parseInt(localStorage.getItem("pert_sticky_w") || "276", 10) || 276;
+      this.lanePad = 14;
+      this.worldW = 1000;
+      this.worldH = 600;
+      this.lastLayoutMs = 0;
+
+      this.theme = "dark";
+      this._rafId = 0;
+      this._dirty = true;
+    }
+
+    setTheme(theme) {
+      this.theme = theme;
+      this.requestRender();
+    }
+
+    getColors() {
+      if (this.theme === "light") {
+        return {
+          bg: "#ffffff",
+          laneBg: "#ffffff",
+          laneBgAlt: "#f8fafc",
+          laneBorder: "#dbe2ec",
+          laneHeaderBg: "#f8fafc",
+          laneHeaderHover: "#e8f0fe",
+          laneCollapsedBg: "#f1f5f9",
+          cardBg: "#ffffff",
+          cardBorder: "#cbd5e1",
+          cardText: "#0f172a",
+          cardMuted: "#475569",
+          edge: "rgba(100,116,139,0.55)",
+          edgeCrit: "rgba(220,38,38,0.88)",
+          edgePred: "#d97706",
+          edgeSucc: "#059669",
+          selectedRing: "#2563eb",
+          hoverRing: "#3b82f6",
+          pillBg: "#ffffff",
+        };
+      }
+      return {
+        bg: "#0b0e14",
+        laneBg: "#111620",
+        laneBgAlt: "#0e131b",
+        laneBorder: "#232c3d",
+        laneHeaderBg: "#161d2b",
+        laneHeaderHover: "#1f293d",
+        laneCollapsedBg: "#151e2e",
+        cardBg: "#1a2230",
+        cardBorder: "#2d394f",
+        cardText: "#e6ecf5",
+        cardMuted: "#8b9bb4",
+        edge: "rgba(148,163,184,0.32)",
+        edgeCrit: "rgba(239,68,68,0.85)",
+        edgePred: "#f59e0b",
+        edgeSucc: "#10b981",
+        selectedRing: "#3b82f6",
+        hoverRing: "#93c5fd",
+        pillBg: "#121822",
+      };
+    }
+
+    setGraphData(tasks, edges, options) {
+      const t0 = performance.now();
+      this.edgeMode = options.edgeMode || "trace";
+      this.traceDepth = options.traceDepth ?? 2;
+      this.reduceTransitive = !!options.reduceTransitive;
+      this.colorBy = options.colorBy || "critical";
+      this.selectedFields = options.selectedFields || [];
+      this.fieldAccessor = options.fieldAccessor;
+      this.colorAccessor = options.colorAccessor;
+      this.laneAccessor = options.laneAccessor;
+
+      const extraRows = Math.max(0, this.selectedFields.length);
+      this.cardH = 38 + extraRows * 16 + (extraRows > 0 ? 8 : 2);
+
+      // Build adjacency maps for visible tasks
+      const taskMap = new Map();
+      for (let i = 0; i < tasks.length; i++) taskMap.set(tasks[i].id, tasks[i]);
+
+      const predsMap = new Map();
+      const succsMap = new Map();
+      const inDeg = new Map();
+      for (let i = 0; i < tasks.length; i++) {
+        const id = tasks[i].id;
+        predsMap.set(id, []);
+        succsMap.set(id, []);
+        inDeg.set(id, 0);
+      }
+
+      const validEdges = [];
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const u = e[0], v = e[1];
+        if (!taskMap.has(u) || !taskMap.has(v)) continue;
+        const edgeObj = { idx: validEdges.length, u, v, type: e[2], lag: e[3] };
+        validEdges.push(edgeObj);
+        succsMap.get(u).push(edgeObj);
+        predsMap.get(v).push(edgeObj);
+        inDeg.set(v, inDeg.get(v) + 1);
+      }
+
+      // Topological longest-path layering O(V + E)
+      const layer = new Map();
+      const queue = [];
+      for (let i = 0; i < tasks.length; i++) {
+        const id = tasks[i].id;
+        layer.set(id, 0);
+        if (inDeg.get(id) === 0) queue.push(id);
+      }
+
+      let head = 0;
+      let maxLayer = 0;
+      while (head < queue.length) {
+        const u = queue[head++];
+        const lu = layer.get(u);
+        if (lu > maxLayer) maxLayer = lu;
+        const outs = succsMap.get(u);
+        for (let i = 0; i < outs.length; i++) {
+          const v = outs[i].v;
+          if (lu + 1 > layer.get(v)) layer.set(v, lu + 1);
+          const nd = inDeg.get(v) - 1;
+          inDeg.set(v, nd);
+          if (nd === 0) queue.push(v);
+        }
+      }
+      if (queue.length < tasks.length) {
+        const fallbackLayer = maxLayer + 1;
+        for (let i = 0; i < tasks.length; i++) {
+          const id = tasks[i].id;
+          if (inDeg.get(id) > 0) layer.set(id, fallbackLayer);
+        }
+      }
+
+      this.predsMap = predsMap;
+      this.succsMap = succsMap;
+      this.edges = validEdges;
+
+      if (this.reduceTransitive && validEdges.length > 0) {
+        this.activeEdges = this._computeTransitiveReduction(validEdges, succsMap, layer);
+      } else {
+        this.activeEdges = validEdges;
+      }
+
+      // Group tasks into swimlanes (hierarchical WBS tree OR flat Activity Code / none)
+      const wbsHier = options.wbsHierarchy || null;
+      const lanes = wbsHier
+        ? this._buildHierarchicalWbsLanes(tasks, wbsHier)
+        : this._buildFlatLanes(tasks);
+
+      const hasLanes = lanes.length > 1 || (lanes.length === 1 && lanes[0].key !== "__all");
+      const startX = 24;
+
+      const allNodes = [];
+      const nodeById = new Map();
+      let curY = 16;
+      let maxWorldX = startX + this.cardW + 80;
+
+      for (let li = 0; li < lanes.length; li++) {
+        const lane = lanes[li];
+        lane.y0 = curY;
+        const isCollapsed = hasLanes && this.collapsedLanes.has(lane.key);
+        lane.collapsed = isCollapsed;
+
+        // Parent WBS summary header band (no direct cards drawn, or collapsed parent subtree)
+        if (lane.isHeaderOnly) {
+          const hdrH = isCollapsed ? 46 : 34;
+          lane.y1 = curY + hdrH;
+          if (isCollapsed && lane.subtreeTasks && lane.subtreeTasks.length > 0) {
+            for (let i = 0; i < lane.subtreeTasks.length; i++) {
+              const t = lane.subtreeTasks[i];
+              const node = {
+                task: t,
+                x: startX,
+                y: curY + 7,
+                w: 380,
+                h: 32,
+                layer: layer.get(t.id) || 0,
+                laneKey: lane.key,
+                hiddenInCollapsed: true,
+                color: this.colorAccessor ? this.colorAccessor(t) : hashColor(t.wbs_id),
+              };
+              nodeById.set(t.id, node);
+              lane.nodes.push(node);
+            }
+          }
+          curY = lane.y1 + 4;
+          continue;
+        }
+
+        if (isCollapsed) {
+          const collapsedH = 50;
+          lane.y1 = curY + collapsedH;
+          for (let i = 0; i < lane.tasks.length; i++) {
+            const t = lane.tasks[i];
+            const node = {
+              task: t,
+              x: startX,
+              y: curY + 8,
+              w: 380,
+              h: 34,
+              layer: layer.get(t.id) || 0,
+              laneKey: lane.key,
+              hiddenInCollapsed: true,
+              color: this.colorAccessor ? this.colorAccessor(t) : hashColor(t.wbs_id),
+            };
+            nodeById.set(t.id, node);
+            lane.nodes.push(node);
+          }
+          curY = lane.y1 + 6;
+          continue;
+        }
+
+        // Bucket tasks by topological layer inside lane
+        const buckets = new Map();
+        let maxStack = 1;
+        for (let i = 0; i < lane.tasks.length; i++) {
+          const t = lane.tasks[i];
+          const lv = layer.get(t.id) || 0;
+          let arr = buckets.get(lv);
+          if (!arr) {
+            arr = [];
+            buckets.set(lv, arr);
+          }
+          arr.push(t);
+        }
+
+        for (const [lv, arr] of buckets.entries()) {
+          arr.sort((a, b) => {
+            if (a.start !== b.start) return (a.start || "9999").localeCompare(b.start || "9999");
+            return (a.code || "").localeCompare(b.code || "");
+          });
+          if (arr.length > maxStack) maxStack = arr.length;
+          const x = startX + lv * (this.cardW + this.gapX);
+          if (x + this.cardW + 80 > maxWorldX) maxWorldX = x + this.cardW + 80;
+
+          for (let row = 0; row < arr.length; row++) {
+            const t = arr[row];
+            const y = curY + this.lanePad + row * (this.cardH + this.gapY);
+            const node = {
+              task: t,
+              x,
+              y,
+              w: this.cardW,
+              h: this.cardH,
+              layer: lv,
+              laneKey: lane.key,
+              hiddenInCollapsed: false,
+              color: this.colorAccessor ? this.colorAccessor(t) : hashColor(t.wbs_id),
+            };
+            allNodes.push(node);
+            lane.nodes.push(node);
+            nodeById.set(t.id, node);
+          }
+        }
+
+        const laneH = Math.max(
+          this.cardH + this.lanePad * 2,
+          this.lanePad * 2 + maxStack * this.cardH + (maxStack - 1) * this.gapY
+        );
+        lane.y1 = curY + laneH;
+        curY = lane.y1 + (hasLanes ? 8 : 16);
+      }
+
+      this.lanes = lanes;
+      this.hasMultipleLanes = hasLanes;
+      this.nodes = allNodes;
+      this.nodeById = nodeById;
+      this.worldW = maxWorldX;
+      this.worldH = Math.max(curY + 40, 300);
+
+      if (this.selectedTaskId && !nodeById.has(this.selectedTaskId)) {
+        this.selectedTaskId = null;
+      }
+      this._recomputeTrace();
+
+      this.lastLayoutMs = Math.round(performance.now() - t0);
+      this.requestRender();
+      return {
+        nodeCount: allNodes.length,
+        edgeCount: this.activeEdges.length,
+        laneCount: lanes.length,
+        layoutMs: this.lastLayoutMs,
+      };
+    }
+
+    _buildFlatLanes(tasks) {
+      const laneMap = new Map();
+      for (let i = 0; i < tasks.length; i++) {
+        const t = tasks[i];
+        const info = this.laneAccessor ? this.laneAccessor(t) : { key: "__all", label: I18N.t("allTasksLane"), sublabel: "", order: 0 };
+        let lane = laneMap.get(info.key);
+        if (!lane) {
+          lane = {
+            key: info.key,
+            label: info.label,
+            sublabel: info.sublabel || "",
+            color: info.color || hashColor(info.key),
+            order: info.order ?? 0,
+            depth: 0,
+            levelTag: "",
+            isHeaderOnly: false,
+            tasks: [],
+            subtreeTasks: [],
+            nodes: [],
+            critCount: 0,
+            minStart: "",
+            maxFinish: "",
+            y0: 0,
+            y1: 0,
+          };
+          laneMap.set(info.key, lane);
+        }
+        lane.tasks.push(t);
+        if (t.crit) lane.critCount++;
+        if (t.start && (!lane.minStart || t.start < lane.minStart)) lane.minStart = t.start;
+        if (t.finish && (!lane.maxFinish || t.finish > lane.maxFinish)) lane.maxFinish = t.finish;
+      }
+      const lanes = Array.from(laneMap.values());
+      lanes.sort((a, b) => (a.order - b.order) || a.label.localeCompare(b.label, "ru"));
+      return lanes;
+    }
+
+    _buildHierarchicalWbsLanes(tasks, wbsHier) {
+      const { maxLevel, wbsById, wbsChildren } = wbsHier;
+      const LEVEL_COLORS = ["#3b82f6", "#8b5cf6", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#6366f1"];
+
+      // Assign each task to its WBS node clamped at maxLevel, and mark all ancestor WBS nodes as active
+      const directTasksByWbs = new Map();
+      const subtreeTasksByWbs = new Map();
+      const activeWbsIds = new Set();
+      const orphanTasks = [];
+
+      for (let i = 0; i < tasks.length; i++) {
+        const t = tasks[i];
+        const w = wbsById.get(t.wbs_id);
+        if (!w) {
+          orphanTasks.push(t);
+          continue;
+        }
+        const pids = w.path_ids || [w.id];
+        const targetIdx = Math.min(maxLevel, pids.length - 1);
+        const leafWbsId = pids[targetIdx];
+
+        let dArr = directTasksByWbs.get(leafWbsId);
+        if (!dArr) {
+          dArr = [];
+          directTasksByWbs.set(leafWbsId, dArr);
+        }
+        dArr.push(t);
+
+        for (let k = 0; k <= targetIdx; k++) {
+          const aid = pids[k];
+          activeWbsIds.add(aid);
+          let sArr = subtreeTasksByWbs.get(aid);
+          if (!sArr) {
+            sArr = [];
+            subtreeTasksByWbs.set(aid, sArr);
+          }
+          sArr.push(t);
+        }
+      }
+
+      // Find active roots
+      const roots = [];
+      for (const wid of activeWbsIds) {
+        const w = wbsById.get(wid);
+        if (!w) continue;
+        if (!w.parent_id || !activeWbsIds.has(w.parent_id) || w.parent_id === wid) {
+          roots.push(w);
+        }
+      }
+      roots.sort((a, b) => (a.seq - b.seq) || (a.name || "").localeCompare(b.name || "", "ru"));
+
+      const lanes = [];
+      const self = this;
+
+      function computeStats(arr) {
+        let crit = 0, minS = "", maxF = "";
+        for (let i = 0; i < arr.length; i++) {
+          const t = arr[i];
+          if (t.crit) crit++;
+          if (t.start && (!minS || t.start < minS)) minS = t.start;
+          if (t.finish && (!maxF || t.finish > maxF)) maxF = t.finish;
+        }
+        return { crit, minS, maxF };
+      }
+
+      function walk(w, depth) {
+        const allKids = (wbsChildren.get(w.id) || []).filter((k) => activeWbsIds.has(k.id) && k.level <= maxLevel);
+        allKids.sort((a, b) => (a.seq - b.seq) || (a.name || "").localeCompare(b.name || "", "ru"));
+
+        const directTasks = directTasksByWbs.get(w.id) || [];
+        const subTasks = subtreeTasksByWbs.get(w.id) || [];
+        const stats = computeStats(subTasks);
+        const color = LEVEL_COLORS[w.level % LEVEL_COLORS.length];
+        const hasActiveKids = allKids.length > 0;
+        const isCollapsed = self.collapsedLanes.has(w.id);
+
+        if (hasActiveKids) {
+          // Emit parent WBS header band
+          lanes.push({
+            key: w.id,
+            label: w.name || w.code,
+            sublabel: "",
+            color,
+            order: w.seq || 0,
+            depth,
+            wbsLevel: w.level,
+            levelTag: `L${w.level}`,
+            isHeaderOnly: true,
+            tasks: subTasks,
+            subtreeTasks: subTasks,
+            nodes: [],
+            critCount: stats.crit,
+            minStart: stats.minS,
+            maxFinish: stats.maxF,
+            y0: 0,
+            y1: 0,
+          });
+
+          // If parent WBS is collapsed, skip all children & direct tasks (they anchor to this header)
+          if (isCollapsed) return;
+
+          // If this parent ALSO has direct tasks (not inside children), show them right under it
+          if (directTasks.length > 0) {
+            const dStats = computeStats(directTasks);
+            lanes.push({
+              key: w.id + "__direct",
+              label: `${w.name || w.code}${I18N.t("directLaneSuffix")}`,
+              sublabel: "",
+              color,
+              order: 0,
+              depth: depth + 1,
+              wbsLevel: w.level,
+              levelTag: `L${w.level}`,
+              isHeaderOnly: false,
+              tasks: directTasks,
+              subtreeTasks: directTasks,
+              nodes: [],
+              critCount: dStats.crit,
+              minStart: dStats.minS,
+              maxFinish: dStats.maxF,
+              y0: 0,
+              y1: 0,
+            });
+          }
+
+          for (let i = 0; i < allKids.length; i++) {
+            walk(allKids[i], depth + 1);
+          }
+        } else if (directTasks.length > 0) {
+          // Leaf WBS lane containing actual PERT cards
+          lanes.push({
+            key: w.id,
+            label: w.name || w.code,
+            sublabel: "",
+            color,
+            order: w.seq || 0,
+            depth,
+            wbsLevel: w.level,
+            levelTag: `L${w.level}`,
+            isHeaderOnly: false,
+            tasks: directTasks,
+            subtreeTasks: directTasks,
+            nodes: [],
+            critCount: stats.crit,
+            minStart: stats.minS,
+            maxFinish: stats.maxF,
+            y0: 0,
+            y1: 0,
+          });
+        }
+      }
+
+      for (let i = 0; i < roots.length; i++) {
+        walk(roots[i], 0);
+      }
+
+      if (orphanTasks.length > 0) {
+        const oStats = computeStats(orphanTasks);
+        lanes.push({
+          key: "__no_wbs",
+          label: I18N.t("noWbsLane"),
+          sublabel: "",
+          color: "#64748b",
+          order: 999999,
+          depth: 0,
+          wbsLevel: 0,
+          levelTag: "",
+          isHeaderOnly: false,
+          tasks: orphanTasks,
+          subtreeTasks: orphanTasks,
+          nodes: [],
+          critCount: oStats.crit,
+          minStart: oStats.minS,
+          maxFinish: oStats.maxF,
+          y0: 0,
+          y1: 0,
+        });
+      }
+
+      return lanes;
+    }
+
+    _computeTransitiveReduction(edges, succsMap, layer) {
+      const kept = [];
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const outs = succsMap.get(e.u);
+        if (!outs || outs.length <= 1 || outs.length > 45) {
+          kept.push(e);
+          continue;
+        }
+        const targetLayer = layer.get(e.v);
+        if (targetLayer - layer.get(e.u) <= 1) {
+          kept.push(e);
+          continue;
+        }
+        let redundant = false;
+        const visited = new Set([e.u]);
+        let frontier = [];
+        for (let j = 0; j < outs.length; j++) {
+          const nxt = outs[j].v;
+          if (nxt !== e.v && layer.get(nxt) < targetLayer) {
+            frontier.push(nxt);
+            visited.add(nxt);
+          }
+        }
+        for (let depth = 0; depth < 3 && frontier.length > 0 && !redundant; depth++) {
+          const nextFrontier = [];
+          for (let j = 0; j < frontier.length; j++) {
+            const cur = frontier[j];
+            const curOuts = succsMap.get(cur);
+            if (!curOuts) continue;
+            for (let k = 0; k < curOuts.length; k++) {
+              const w = curOuts[k].v;
+              if (w === e.v) {
+                redundant = true;
+                break;
+              }
+              if (!visited.has(w) && layer.get(w) < targetLayer) {
+                visited.add(w);
+                nextFrontier.push(w);
+              }
+            }
+            if (redundant) break;
+          }
+          frontier = nextFrontier;
+        }
+        if (!redundant) kept.push(e);
+      }
+      return kept;
+    }
+
+    setEdgeMode(mode, traceDepth) {
+      this.edgeMode = mode;
+      if (traceDepth !== undefined) this.traceDepth = traceDepth;
+      this._recomputeTrace();
+      this.requestRender();
+    }
+
+    selectTask(taskId) {
+      this.selectedTaskId = taskId || null;
+      this._recomputeTrace();
+      this.requestRender();
+    }
+
+    _recomputeTrace() {
+      this.tracedNodes.clear();
+      this.tracedPredEdges.clear();
+      this.tracedSuccEdges.clear();
+      if (!this.selectedTaskId || !this.nodeById.has(this.selectedTaskId)) return;
+
+      const maxD = this.traceDepth;
+      this.tracedNodes.add(this.selectedTaskId);
+
+      let frontier = [this.selectedTaskId];
+      const visUp = new Set([this.selectedTaskId]);
+      for (let d = 0; d < maxD && frontier.length > 0; d++) {
+        const next = [];
+        for (let i = 0; i < frontier.length; i++) {
+          const id = frontier[i];
+          const ins = this.predsMap.get(id);
+          if (!ins) continue;
+          for (let j = 0; j < ins.length; j++) {
+            const e = ins[j];
+            this.tracedPredEdges.add(e.idx);
+            this.tracedNodes.add(e.u);
+            if (!visUp.has(e.u)) {
+              visUp.add(e.u);
+              next.push(e.u);
+            }
+          }
+        }
+        frontier = next;
+      }
+
+      frontier = [this.selectedTaskId];
+      const visDn = new Set([this.selectedTaskId]);
+      for (let d = 0; d < maxD && frontier.length > 0; d++) {
+        const next = [];
+        for (let i = 0; i < frontier.length; i++) {
+          const id = frontier[i];
+          const outs = this.succsMap.get(id);
+          if (!outs) continue;
+          for (let j = 0; j < outs.length; j++) {
+            const e = outs[j];
+            this.tracedSuccEdges.add(e.idx);
+            this.tracedNodes.add(e.v);
+            if (!visDn.has(e.v)) {
+              visDn.add(e.v);
+              next.push(e.v);
+            }
+          }
+        }
+        frontier = next;
+      }
+    }
+
+    fitToScreen(readableMin) {
+      const rect = this.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const leftPad = this.hasMultipleLanes ? this.stickyHeaderW + 12 : 16;
+      const availW = Math.max(200, rect.width - leftPad - 20);
+      const availH = Math.max(200, rect.height - 32);
+      const sx = availW / Math.max(this.worldW, 300);
+      const sy = availH / Math.max(this.worldH, 200);
+      let s = Math.min(1.0, Math.min(sx, sy));
+      if (readableMin) {
+        // Keep initial view readable instead of shrinking to 5% on tall graphs
+        s = Math.max(0.55, Math.min(1.0, sx));
+      }
+      this.scale = Math.max(this.minScale, Math.min(this.maxScale, s));
+      this.tx = leftPad;
+      this.ty = 12;
+      this.requestRender();
+      if (this.cb.onZoomChange) this.cb.onZoomChange(this.scale);
+    }
+
+    centerOnTask(taskId) {
+      const node = this.nodeById.get(taskId);
+      if (!node) return;
+      if (node.hiddenInCollapsed) {
+        this.collapsedLanes.delete(node.laneKey);
+        if (this.cb.onRelayoutNeeded) this.cb.onRelayoutNeeded();
+      }
+      const n = this.nodeById.get(taskId);
+      if (!n) return;
+      const rect = this.canvas.getBoundingClientRect();
+      const leftPad = this.hasMultipleLanes ? this.stickyHeaderW : 0;
+      if (this.scale < 0.75) this.scale = 0.85;
+      this.tx = leftPad + (rect.width - leftPad) / 2 - (n.x + n.w / 2) * this.scale;
+      this.ty = rect.height / 2 - (n.y + n.h / 2) * this.scale;
+      this.selectTask(taskId);
+      if (this.cb.onZoomChange) this.cb.onZoomChange(this.scale);
+    }
+
+    zoomBy(factor, cx, cy) {
+      const rect = this.canvas.getBoundingClientRect();
+      const px = cx !== undefined ? cx : rect.width / 2;
+      const py = cy !== undefined ? cy : rect.height / 2;
+      const oldScale = this.scale;
+      const newScale = Math.max(this.minScale, Math.min(this.maxScale, oldScale * factor));
+      if (newScale === oldScale) return;
+      const wx = (px - this.tx) / oldScale;
+      const wy = (py - this.ty) / oldScale;
+      this.scale = newScale;
+      this.tx = px - wx * newScale;
+      this.ty = py - wy * newScale;
+      this.requestRender();
+      if (this.cb.onZoomChange) this.cb.onZoomChange(this.scale);
+    }
+
+    setStickyHeaderWidth(w) {
+      const clamped = Math.max(150, Math.min(620, Math.round(w)));
+      const delta = clamped - this.stickyHeaderW;
+      this.stickyHeaderW = clamped;
+      this.tx += delta;
+      localStorage.setItem("pert_sticky_w", String(clamped));
+      this.requestRender();
+    }
+
+    isOnStickyBorder(sx) {
+      return this.hasMultipleLanes && Math.abs(sx - this.stickyHeaderW) <= 6;
+    }
+
+    screenToWorld(sx, sy) {
+      return {
+        x: (sx - this.tx) / this.scale,
+        y: (sy - this.ty) / this.scale,
+      };
+    }
+
+    hitTest(sx, sy) {
+      const { x, y } = this.screenToWorld(sx, sy);
+
+      // 1. Check sticky screen-space lane header sidebar FIRST (always clickable!)
+      if (this.hasMultipleLanes && sx >= 0 && sx <= this.stickyHeaderW) {
+        for (let i = 0; i < this.lanes.length; i++) {
+          const lane = this.lanes[i];
+          const sy0 = lane.y0 * this.scale + this.ty;
+          const sy1 = lane.y1 * this.scale + this.ty;
+          // Ensure even thin zoomed-out lanes have a minimum clickable band if hovered
+          const hitY1 = Math.max(sy1, sy0 + 22);
+          if (sy >= sy0 && sy <= hitY1) {
+            return { type: "lane", lane };
+          }
+        }
+        return { type: "gutter" };
+      }
+
+      // 2. Check nodes or collapsed/header lane bars in world space
+      for (let i = 0; i < this.lanes.length; i++) {
+        const lane = this.lanes[i];
+        if (y < lane.y0 || y > lane.y1) continue;
+        if (lane.collapsed || lane.isHeaderOnly) return { type: "lane", lane };
+        const lnodes = lane.nodes;
+        for (let j = lnodes.length - 1; j >= 0; j--) {
+          const n = lnodes[j];
+          if (x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h) {
+            return { type: "node", node: n };
+          }
+        }
+        break;
+      }
+      return null;
+    }
+
+    requestRender() {
+      this._dirty = true;
+      if (!this._rafId) {
+        this._rafId = requestAnimationFrame(() => {
+          this._rafId = 0;
+          if (this._dirty) {
+            this._dirty = false;
+            this.render();
+          }
+        });
+      }
+    }
+
+    render() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = this.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (this.canvas.width !== cw || this.canvas.height !== ch) {
+        this.canvas.width = cw;
+        this.canvas.height = ch;
+      }
+
+      const ctx = this.ctx;
+      const C = this.getColors();
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      const leftEdge = this.hasMultipleLanes ? this.stickyHeaderW : 0;
+      const vx0 = (leftEdge - this.tx) / this.scale;
+      const vy0 = -this.ty / this.scale;
+      const vx1 = (rect.width - this.tx) / this.scale;
+      const vy1 = (rect.height - this.ty) / this.scale;
+
+      // Clip world area to right of sticky header
+      ctx.save();
+      if (this.hasMultipleLanes) {
+        ctx.beginPath();
+        ctx.rect(leftEdge, 0, rect.width - leftEdge, rect.height);
+        ctx.clip();
+      }
+
+      ctx.translate(this.tx, this.ty);
+      ctx.scale(this.scale, this.scale);
+
+      // 1. Draw visible swimlane bands
+      if (this.hasMultipleLanes) {
+        const bandLeft = Math.min(0, vx0);
+        const bandW = Math.max(this.worldW, vx1) - bandLeft;
+        for (let i = 0; i < this.lanes.length; i++) {
+          const lane = this.lanes[i];
+          if (lane.y1 < vy0 || lane.y0 > vy1) continue;
+          ctx.fillStyle = lane.isHeaderOnly
+            ? C.laneHeaderBg
+            : lane.collapsed
+              ? C.laneCollapsedBg
+              : (i % 2 === 0 ? C.laneBg : C.laneBgAlt);
+          ctx.fillRect(bandLeft, lane.y0, bandW, lane.y1 - lane.y0);
+          ctx.strokeStyle = C.laneBorder;
+          ctx.lineWidth = 1 / this.scale;
+          ctx.beginPath();
+          ctx.moveTo(bandLeft, lane.y0);
+          ctx.lineTo(bandLeft + bandW, lane.y0);
+          ctx.moveTo(bandLeft, lane.y1);
+          ctx.lineTo(bandLeft + bandW, lane.y1);
+          ctx.stroke();
+        }
+      }
+
+      // 2. Draw edges
+      const isTracing = (this.edgeMode === "trace" || this.edgeMode === "auto") && this.selectedTaskId && this.tracedNodes.size > 0;
+      this._drawEdges(ctx, C, vx0, vy0, vx1, vy1, isTracing);
+
+      // 3. Draw visible nodes & summary bars
+      const lod = this.scale < 0.30 ? 0 : this.scale < 0.58 ? 1 : 2;
+      for (let i = 0; i < this.lanes.length; i++) {
+        const lane = this.lanes[i];
+        if (lane.y1 < vy0 || lane.y0 > vy1) continue;
+        if (lane.isHeaderOnly) {
+          this._drawParentHeaderBanner(ctx, C, lane);
+          continue;
+        }
+        if (lane.collapsed) {
+          this._drawCollapsedLaneBar(ctx, C, lane);
+          continue;
+        }
+        const lnodes = lane.nodes;
+        for (let j = 0; j < lnodes.length; j++) {
+          const n = lnodes[j];
+          if (n.x + n.w < vx0 || n.x > vx1 || n.y + n.h < vy0 || n.y > vy1) continue;
+          const dimmed = isTracing && !this.tracedNodes.has(n.task.id);
+          this._drawNode(ctx, C, n, lod, dimmed);
+        }
+      }
+
+      ctx.restore(); // end world transform & clip
+
+      // 4. Draw STICKY SCREEN-SPACE LANE HEADERS on top-left (always crisp & clickable!)
+      if (this.hasMultipleLanes) {
+        this._drawStickyLaneHeaders(ctx, C, rect.height);
+      }
+
+      ctx.restore();
+    }
+
+    _drawStickyLaneHeaders(ctx, C, viewH) {
+      const w = this.stickyHeaderW;
+      // Background column
+      ctx.fillStyle = C.laneHeaderBg;
+      ctx.fillRect(0, 0, w, viewH);
+
+      // Right border (subtle resize grip indicator)
+      ctx.strokeStyle = C.laneBorder;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(w - 0.5, 0);
+      ctx.lineTo(w - 0.5, viewH);
+      ctx.stroke();
+
+      for (let i = 0; i < this.lanes.length; i++) {
+        const lane = this.lanes[i];
+        const sy0 = lane.y0 * this.scale + this.ty;
+        const sy1 = lane.y1 * this.scale + this.ty;
+        if (sy1 < 0 || sy0 > viewH) continue;
+
+        const visY0 = Math.max(0, sy0);
+        const visY1 = Math.min(viewH, sy1);
+        const sh = sy1 - sy0;
+        const isHov = lane.key === this.hoveredLaneKey;
+
+        // Cell background
+        ctx.fillStyle = isHov ? C.laneHeaderHover : (lane.collapsed ? C.laneCollapsedBg : C.laneHeaderBg);
+        ctx.fillRect(0, visY0, w - 1, Math.max(0, visY1 - visY0));
+
+        // Left colored accent bar
+        ctx.fillStyle = lane.color;
+        ctx.fillRect(0, visY0, 4, Math.max(0, visY1 - visY0));
+
+        // Horizontal separator
+        ctx.strokeStyle = C.laneBorder;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, sy0);
+        ctx.lineTo(w, sy0);
+        ctx.moveTo(0, sy1);
+        ctx.lineTo(w, sy1);
+        ctx.stroke();
+
+        // Sticky text anchored near top of visible part of lane
+        const textTop = Math.min(sy1 - 22, Math.max(sy0 + 5, 5));
+        const indent = Math.min((lane.depth || 0) * 12, 60);
+        if (sh >= 16) {
+          // Collapse/expand icon box [−] / [+]
+          const bx = 8 + indent;
+          const by = textTop + 2;
+          ctx.fillStyle = C.cardBg;
+          ctx.fillRect(bx, by, 15, 15);
+          ctx.strokeStyle = lane.collapsed ? C.selectedRing : C.cardBorder;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx, by, 15, 15);
+          ctx.fillStyle = C.cardText;
+          ctx.font = "700 11px -apple-system, Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(lane.collapsed ? "+" : "−", bx + 7.5, by + 8);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+
+          // Optional level badge (L1..L5)
+          let txStart = bx + 20;
+          if (lane.levelTag) {
+            ctx.fillStyle = lane.color;
+            ctx.font = "700 10px -apple-system, Segoe UI, sans-serif";
+            ctx.fillText(lane.levelTag, txStart, textTop + 13);
+            txStart += 18;
+          }
+
+          // Lane title
+          ctx.fillStyle = C.cardText;
+          ctx.font = (lane.isHeaderOnly ? "700" : "600") + " 11.5px -apple-system, Segoe UI, sans-serif";
+          ctx.fillText(truncateText(ctx, lane.label, w - txStart - 8), txStart, textTop + 13);
+
+          if (sh >= 34) {
+            ctx.fillStyle = C.cardMuted;
+            ctx.font = "10.5px -apple-system, Segoe UI, sans-serif";
+            const meta = `${lane.tasks.length} ${I18N.t("tasksShort")}` +
+              (lane.critCount ? ` • ${lane.critCount} ${I18N.t("critShortDot")}` : "") +
+              (lane.collapsed ? I18N.t("collapsedTag") : "");
+            ctx.fillText(truncateText(ctx, meta, w - txStart - 8), txStart, textTop + 28);
+          }
+
+          if (sh >= 50 && lane.sublabel) {
+            ctx.fillStyle = C.cardMuted;
+            ctx.font = "10px -apple-system, Segoe UI, sans-serif";
+            ctx.fillText(truncateText(ctx, lane.sublabel, w - txStart - 8), txStart, textTop + 43);
+          }
+        }
+      }
+    }
+
+    _drawEdges(ctx, C, vx0, vy0, vx1, vy1, isTracing) {
+      if (this.edgeMode === "none") return;
+      const edges = this.activeEdges;
+      const showLabels = this.scale >= 0.72;
+      const showAllLabels = this.nodes.length <= 60 && this.scale >= 0.65;
+      const baseLineW = Math.max(1, 1.3 / Math.sqrt(this.scale));
+      let drawn = 0;
+      const maxEdges = this.edgeMode === "all" && this.scale < 0.35 ? 2500 : 12000;
+      const autoShowAll = this.nodes.length <= 450;
+
+      // Aggregate edges between collapsed lanes so we don't overdraw 100 identical lines
+      const collapsedPairCounts = new Map();
+
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const nu = this.nodeById.get(e.u);
+        const nv = this.nodeById.get(e.v);
+        if (!nu || !nv) continue;
+        if (nu.hiddenInCollapsed && nv.hiddenInCollapsed && nu.laneKey === nv.laneKey) continue;
+
+        let isPredTrace = false;
+        let isSuccTrace = false;
+        if (this.edgeMode === "auto") {
+          if (isTracing) {
+            isPredTrace = this.tracedPredEdges.has(e.idx);
+            isSuccTrace = this.tracedSuccEdges.has(e.idx);
+            if (!isPredTrace && !isSuccTrace) continue;
+          } else if (!autoShowAll) {
+            // Large graph (> 450 visible tasks): show critical edges to avoid spaghetti
+            if (!nu.task.crit || !nv.task.crit) continue;
+          }
+        } else if (this.edgeMode === "trace") {
+          if (isTracing) {
+            isPredTrace = this.tracedPredEdges.has(e.idx);
+            isSuccTrace = this.tracedSuccEdges.has(e.idx);
+            if (!isPredTrace && !isSuccTrace) continue;
+          } else {
+            if (!nu.task.crit || !nv.task.crit) continue;
+          }
+        } else if (this.edgeMode === "critical") {
+          if (!nu.task.crit || !nv.task.crit) continue;
+        } else if (this.edgeMode === "intergroup") {
+          if (nu.laneKey === nv.laneKey) continue;
+        }
+
+        // Deduplicate collapsed-to-collapsed or collapsed-to-node bundles
+        if (nu.hiddenInCollapsed || nv.hiddenInCollapsed) {
+          const bk = `${nu.hiddenInCollapsed ? "L:" + nu.laneKey : nu.task.id}->${nv.hiddenInCollapsed ? "L:" + nv.laneKey : nv.task.id}`;
+          const prev = collapsedPairCounts.get(bk) || 0;
+          collapsedPairCounts.set(bk, prev + 1);
+          if (prev > 0 && !isPredTrace && !isSuccTrace) continue;
+        }
+
+        const x1 = nu.x + nu.w;
+        const y1 = nu.y + nu.h / 2;
+        const x2 = nv.x;
+        const y2 = nv.y + nv.h / 2;
+
+        const minX = Math.min(x1, x2) - 40;
+        const maxX = Math.max(x1, x2) + 40;
+        const minY = Math.min(y1, y2) - 40;
+        const maxY = Math.max(y1, y2) + 40;
+        if (maxX < vx0 || minX > vx1 || maxY < vy0 || minY > vy1) continue;
+
+        if (++drawn > maxEdges && !isPredTrace && !isSuccTrace) continue;
+
+        const isCrit = nu.task.crit && nv.task.crit;
+        if (isPredTrace) {
+          ctx.strokeStyle = C.edgePred;
+          ctx.lineWidth = Math.max(2, 2.2 / Math.sqrt(this.scale));
+        } else if (isSuccTrace) {
+          ctx.strokeStyle = C.edgeSucc;
+          ctx.lineWidth = Math.max(2, 2.2 / Math.sqrt(this.scale));
+        } else if (isCrit) {
+          ctx.strokeStyle = C.edgeCrit;
+          ctx.lineWidth = baseLineW * 1.25;
+        } else {
+          ctx.strokeStyle = C.edge;
+          ctx.lineWidth = baseLineW;
+        }
+
+        const dx = Math.max(28, Math.abs(x2 - x1) * 0.42);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.bezierCurveTo(x1 + dx, y1, x2 - dx, y2, x2, y2);
+        ctx.stroke();
+
+        if (this.scale >= 0.30 || isPredTrace || isSuccTrace) {
+          const as = isPredTrace || isSuccTrace ? 7 : 5;
+          ctx.fillStyle = ctx.strokeStyle;
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - as, y2 - as * 0.55);
+          ctx.lineTo(x2 - as, y2 + as * 0.55);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        if (((isPredTrace || isSuccTrace) && showLabels) || (showAllLabels && (e.lag || e.type !== "FS" || this.nodes.length <= 30))) {
+          const lbl = e.lag ? `${e.type}${e.lag > 0 ? "+" : ""}${e.lag}${I18N.t("dayLetter")}` : e.type;
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          ctx.font = "600 10px -apple-system, Segoe UI, sans-serif";
+          const tw = ctx.measureText(lbl).width + 8;
+          ctx.fillStyle = C.pillBg;
+          ctx.fillRect(mx - tw / 2, my - 8, tw, 16);
+          ctx.strokeStyle = isPredTrace ? C.edgePred : isSuccTrace ? C.edgeSucc : C.cardBorder;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(mx - tw / 2, my - 8, tw, 16);
+          ctx.fillStyle = C.cardText;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(lbl, mx, my);
+        }
+      }
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+
+    _drawParentHeaderBanner(ctx, C, lane) {
+      const bx = 24;
+      const by = lane.y0 + 5;
+      const bh = (lane.y1 - lane.y0) - 10;
+      const bw = lane.collapsed ? 380 : Math.min(720, Math.max(380, this.worldW - 60));
+
+      ctx.fillStyle = lane.collapsed ? C.cardBg : C.laneHeaderBg;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = lane.color;
+      ctx.fillRect(bx, by, 5, bh);
+      ctx.strokeStyle = lane.collapsed ? (lane.critCount > 0 ? C.edgeCrit : C.selectedRing) : C.laneBorder;
+      ctx.lineWidth = lane.collapsed ? 1.5 : 1;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      ctx.fillStyle = C.cardText;
+      ctx.font = "700 11.5px -apple-system, Segoe UI, sans-serif";
+      const prefix = (lane.collapsed ? "+ " : "▾ ") + (lane.levelTag ? `[${lane.levelTag}] ` : "");
+      const dates = lane.minStart || lane.maxFinish ? ` • ${lane.minStart || "?"} → ${lane.maxFinish || "?"}` : "";
+      const txt = `${prefix}${lane.label} (${lane.tasks.length} ${I18N.t("tasksShort")}${lane.critCount ? `, ${I18N.t("critShortDot")} ${lane.critCount}` : ""}${dates})`;
+      ctx.fillText(truncateText(ctx, txt, bw - 20), bx + 12, by + bh / 2 + 4);
+    }
+
+    _drawCollapsedLaneBar(ctx, C, lane) {
+      const bx = 24;
+      const by = lane.y0 + 8;
+      const bw = 380;
+      const bh = 34;
+      ctx.fillStyle = C.cardBg;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = lane.color;
+      ctx.fillRect(bx, by, 5, bh);
+      ctx.strokeStyle = lane.critCount > 0 ? C.edgeCrit : C.cardBorder;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      ctx.fillStyle = C.cardText;
+      ctx.font = "600 11.5px -apple-system, Segoe UI, sans-serif";
+      const tag = lane.levelTag ? `[${lane.levelTag}] ` : "";
+      const txt = `+ ${tag}${lane.label} — ${lane.tasks.length} ${I18N.t("tasksShort")} (${lane.minStart || "?"} → ${lane.maxFinish || "?"})`;
+      ctx.fillText(truncateText(ctx, txt, bw - 18), bx + 12, by + 21);
+    }
+
+    _drawNode(ctx, C, n, lod, dimmed) {
+      const t = n.task;
+      const isSelected = t.id === this.selectedTaskId;
+      const isHovered = t.id === this.hoveredTaskId;
+
+      if (dimmed) ctx.globalAlpha = 0.16;
+
+      if (lod === 0) {
+        ctx.fillStyle = t.crit ? "#ef4444" : n.color;
+        ctx.fillRect(n.x, n.y, n.w, n.h);
+        if (isSelected) {
+          ctx.strokeStyle = C.selectedRing;
+          ctx.lineWidth = 4 / this.scale;
+          ctx.strokeRect(n.x, n.y, n.w, n.h);
+        }
+        if (dimmed) ctx.globalAlpha = 1;
+        return;
+      }
+
+      ctx.fillStyle = C.cardBg;
+      ctx.fillRect(n.x, n.y, n.w, n.h);
+
+      ctx.fillStyle = n.color;
+      ctx.fillRect(n.x, n.y, 5, n.h);
+
+      if (isSelected) {
+        ctx.strokeStyle = C.selectedRing;
+        ctx.lineWidth = 2.5;
+      } else if (isHovered) {
+        ctx.strokeStyle = C.hoverRing;
+        ctx.lineWidth = 2;
+      } else if (t.crit) {
+        ctx.strokeStyle = "rgba(239,68,68,0.65)";
+        ctx.lineWidth = 1.2;
+      } else {
+        ctx.strokeStyle = C.cardBorder;
+        ctx.lineWidth = 1;
+      }
+      ctx.strokeRect(n.x, n.y, n.w, n.h);
+
+      const padX = n.x + 11;
+      const contentW = n.w - 18;
+      ctx.fillStyle = C.cardMuted;
+      ctx.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
+      const codeStr = (t.mile ? "◆ " : "") + (t.code || t.id);
+      ctx.fillText(truncateText(ctx, codeStr, contentW - 44), padX, n.y + 14);
+
+      if (t.pct > 0) {
+        ctx.fillStyle = t.pct >= 100 ? "#10b981" : "#60a5fa";
+        ctx.textAlign = "right";
+        ctx.fillText(`${Math.round(t.pct)}%`, n.x + n.w - 7, n.y + 14);
+        ctx.textAlign = "left";
+      }
+
+      ctx.fillStyle = C.cardText;
+      ctx.font = "600 11.5px -apple-system, Segoe UI, sans-serif";
+      ctx.fillText(truncateText(ctx, t.name || I18N.t("untitled"), contentW), padX, n.y + 30);
+
+      if (lod >= 2 && this.selectedFields.length > 0 && this.fieldAccessor) {
+        ctx.strokeStyle = C.cardBorder;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(n.x + 6, n.y + 37);
+        ctx.lineTo(n.x + n.w - 4, n.y + 37);
+        ctx.stroke();
+
+        let fy = n.y + 51;
+        for (let i = 0; i < this.selectedFields.length; i++) {
+          const f = this.selectedFields[i];
+          const val = this.fieldAccessor(t, f.key);
+          ctx.font = "10.5px -apple-system, Segoe UI, sans-serif";
+          ctx.fillStyle = C.cardMuted;
+          const lbl = f.shortLabel + ":";
+          ctx.fillText(lbl, padX, fy);
+          const lblW = Math.min(82, ctx.measureText(lbl).width + 5);
+          ctx.fillStyle = C.cardText;
+          ctx.fillText(truncateText(ctx, val, contentW - lblW), padX + lblW, fy);
+          fy += 16;
+        }
+      }
+
+      if (dimmed) ctx.globalAlpha = 1;
+    }
+  }
+
+  global.PertCanvasEngine = PertCanvasEngine;
+  global.pertHashColor = hashColor;
+})(window);
+
+
+/* ===== canvas_wbs.js ===== */
+/**
+ * Interactive HTML5 Canvas 2D WBS Hierarchy Diagram Engine.
+ * Displays Primavera P6 PROJWBS tree top-down with summary metrics,
+ * expand/collapse, optional inline tasks, and 1-click jump to PERT.
+ */
+(function (global) {
+  "use strict";
+
+  function truncateText(ctx, text, maxW) {
+    if (!text) return "";
+    if (ctx.measureText(text).width <= maxW) return text;
+    let lo = 0, hi = text.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ctx.measureText(text.slice(0, mid) + "…").width <= maxW) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo > 0 ? text.slice(0, lo) + "…" : "";
+  }
+
+  class WbsCanvasEngine {
+    constructor(canvas, callbacks) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d", { alpha: false });
+      this.cb = callbacks || {};
+
+      this.tx = 40;
+      this.ty = 30;
+      this.scale = 0.9;
+      this.minScale = 0.08;
+      this.maxScale = 2.2;
+      this.theme = "dark";
+
+      this.wbsList = [];
+      this.tasksByWbs = new Map();
+      this.collapsed = new Set();
+      this.showTasks = false;
+      this.selectedWbsId = null;
+      this.hoveredWbsId = null;
+
+      this.boxes = [];
+      this.boxById = new Map();
+      this.treeEdges = [];
+      this.worldW = 1000;
+      this.worldH = 600;
+      this.boxW = 228;
+      this.boxH = 82;
+      this.gapX = 24;
+      this.gapY = 54;
+
+      this._rafId = 0;
+      this._dirty = true;
+    }
+
+    setTheme(theme) {
+      this.theme = theme;
+      this.requestRender();
+    }
+
+    getColors() {
+      if (this.theme === "light") {
+        return {
+          bg: "#ffffff",
+          cardBg: "#ffffff",
+          cardBorder: "#cbd5e1",
+          text: "#0f172a",
+          muted: "#475569",
+          edge: "#94a3b8",
+          accent: "#2563eb",
+          crit: "#dc2626",
+          taskBg: "#f8fafc",
+        };
+      }
+      return {
+        bg: "#0b0e14",
+        cardBg: "#1a2230",
+        cardBorder: "#2d394f",
+        text: "#e6ecf5",
+        muted: "#8b9bb4",
+        edge: "#475569",
+        accent: "#3b82f6",
+        crit: "#ef4444",
+        taskBg: "#131924",
+      };
+    }
+
+    setData(wbsList, filteredTasks, hasActiveFilters) {
+      this.wbsList = wbsList || [];
+      this.hasActiveFilters = !!hasActiveFilters;
+      this.tasksByWbs = new Map();
+      for (let i = 0; i < filteredTasks.length; i++) {
+        const t = filteredTasks[i];
+        let arr = this.tasksByWbs.get(t.wbs_id);
+        if (!arr) {
+          arr = [];
+          this.tasksByWbs.set(t.wbs_id, arr);
+        }
+        arr.push(t);
+      }
+
+      // Compute filtered rollup counts bottom-up so empty WBS can be hidden when filters are active
+      this.filteredStats = new Map();
+      const byId = new Map();
+      for (let i = 0; i < this.wbsList.length; i++) {
+        const w = this.wbsList[i];
+        byId.set(w.id, w);
+        const direct = this.tasksByWbs.get(w.id) || [];
+        let crit = 0;
+        for (let j = 0; j < direct.length; j++) if (direct[j].crit) crit++;
+        this.filteredStats.set(w.id, { total: direct.length, crit });
+      }
+      const sortedDesc = [...this.wbsList].sort((a, b) => b.level - a.level);
+      for (let i = 0; i < sortedDesc.length; i++) {
+        const w = sortedDesc[i];
+        const st = this.filteredStats.get(w.id);
+        if (w.parent_id && byId.has(w.parent_id) && w.parent_id !== w.id) {
+          const pst = this.filteredStats.get(w.parent_id);
+          pst.total += st.total;
+          pst.crit += st.crit;
+        }
+      }
+
+      // On large WBS (> 40 nodes), collapse deeper levels (> 2) initially for clarity
+      if (this.collapsed.size === 0 && this.wbsList.length > 40) {
+        for (let i = 0; i < this.wbsList.length; i++) {
+          if (this.wbsList[i].level >= 2) this.collapsed.add(this.wbsList[i].id);
+        }
+      }
+      this.relayout();
+    }
+
+    expandToLevel(maxLevel) {
+      this.collapsed.clear();
+      if (maxLevel < 999) {
+        for (let i = 0; i < this.wbsList.length; i++) {
+          if (this.wbsList[i].level >= maxLevel) {
+            this.collapsed.add(this.wbsList[i].id);
+          }
+        }
+      }
+      this.relayout();
+      this.fitToScreen();
+    }
+
+    relayout() {
+      const childrenMap = new Map();
+      const byId = new Map();
+      const roots = [];
+
+      for (let i = 0; i < this.wbsList.length; i++) {
+        const w = this.wbsList[i];
+        if (this.hasActiveFilters) {
+          const st = this.filteredStats && this.filteredStats.get(w.id);
+          if (!st || st.total === 0) continue;
+        }
+        byId.set(w.id, w);
+        childrenMap.set(w.id, []);
+      }
+      for (const w of byId.values()) {
+        if (w.parent_id && byId.has(w.parent_id) && w.parent_id !== w.id) {
+          childrenMap.get(w.parent_id).push(w);
+        } else {
+          roots.push(w);
+        }
+      }
+
+      const boxes = [];
+      const boxById = new Map();
+      const treeEdges = [];
+      const self = this;
+
+      function calcBoxHeight(w) {
+        if (!self.showTasks) return self.boxH;
+        const tasks = self.tasksByWbs.get(w.id) || [];
+        if (tasks.length === 0) return self.boxH;
+        const visibleCnt = Math.min(tasks.length, 8);
+        return self.boxH + 10 + visibleCnt * 17 + (tasks.length > 8 ? 16 : 0);
+      }
+
+      // Compute subtree widths bottom-up
+      const subW = new Map();
+      function measure(w) {
+        const kids = childrenMap.get(w.id) || [];
+        if (kids.length === 0 || self.collapsed.has(w.id)) {
+          subW.set(w.id, self.boxW);
+          return self.boxW;
+        }
+        let sum = 0;
+        for (let i = 0; i < kids.length; i++) {
+          if (i > 0) sum += self.gapX;
+          sum += measure(kids[i]);
+        }
+        const total = Math.max(self.boxW, sum);
+        subW.set(w.id, total);
+        return total;
+      }
+
+      let totalW = 40;
+      let maxY = 200;
+      function place(w, leftX, topY) {
+        const sw = subW.get(w.id) || self.boxW;
+        const x = leftX + (sw - self.boxW) / 2;
+        const h = calcBoxHeight(w);
+        const kids = childrenMap.get(w.id) || [];
+        const box = {
+          wbs: w,
+          x,
+          y: topY,
+          w: self.boxW,
+          h,
+          hasChildren: kids.length > 0,
+          childCount: kids.length,
+          collapsed: self.collapsed.has(w.id),
+          tasks: self.tasksByWbs.get(w.id) || [],
+        };
+        boxes.push(box);
+        boxById.set(w.id, box);
+        if (topY + h + 60 > maxY) maxY = topY + h + 60;
+
+        if (kids.length > 0 && !box.collapsed) {
+          let childLeft = leftX;
+          const childY = topY + h + self.gapY;
+          for (let i = 0; i < kids.length; i++) {
+            const k = kids[i];
+            place(k, childLeft, childY);
+            treeEdges.push([w.id, k.id]);
+            childLeft += (subW.get(k.id) || self.boxW) + self.gapX;
+          }
+        }
+      }
+
+      for (let i = 0; i < roots.length; i++) {
+        const r = roots[i];
+        const sw = measure(r);
+        place(r, totalW, 30);
+        totalW += sw + self.gapX * 2;
+      }
+
+      this.boxes = boxes;
+      this.boxById = boxById;
+      this.treeEdges = treeEdges;
+      this.worldW = Math.max(totalW + 40, 400);
+      this.worldH = maxY;
+      this.requestRender();
+    }
+
+    fitToScreen() {
+      const rect = this.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const sx = (rect.width - 40) / Math.max(this.worldW, 300);
+      const sy = (rect.height - 40) / Math.max(this.worldH, 200);
+      this.scale = Math.max(this.minScale, Math.min(1.0, Math.min(sx, sy)));
+      this.tx = (rect.width - this.worldW * this.scale) / 2;
+      this.ty = 20;
+      this.requestRender();
+      if (this.cb.onZoomChange) this.cb.onZoomChange(this.scale);
+    }
+
+    zoomBy(factor, cx, cy) {
+      const rect = this.canvas.getBoundingClientRect();
+      const px = cx !== undefined ? cx : rect.width / 2;
+      const py = cy !== undefined ? cy : rect.height / 2;
+      const oldScale = this.scale;
+      const newScale = Math.max(this.minScale, Math.min(this.maxScale, oldScale * factor));
+      if (newScale === oldScale) return;
+      const wx = (px - this.tx) / oldScale;
+      const wy = (py - this.ty) / oldScale;
+      this.scale = newScale;
+      this.tx = px - wx * newScale;
+      this.ty = py - wy * newScale;
+      this.requestRender();
+      if (this.cb.onZoomChange) this.cb.onZoomChange(this.scale);
+    }
+
+    hitTest(sx, sy) {
+      const x = (sx - this.tx) / this.scale;
+      const y = (sy - this.ty) / this.scale;
+      for (let i = this.boxes.length - 1; i >= 0; i--) {
+        const b = this.boxes[i];
+        // Check collapse toggle button at bottom center
+        if (b.hasChildren) {
+          const bx = b.x + b.w / 2;
+          const by = b.y + b.h;
+          if (Math.hypot(x - bx, y - by) <= 12) {
+            return { type: "toggle", box: b };
+          }
+        }
+        if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+          return { type: "wbs", box: b };
+        }
+      }
+      return null;
+    }
+
+    requestRender() {
+      this._dirty = true;
+      if (!this._rafId) {
+        this._rafId = requestAnimationFrame(() => {
+          this._rafId = 0;
+          if (this._dirty) {
+            this._dirty = false;
+            this.render();
+          }
+        });
+      }
+    }
+
+    render() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = this.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (this.canvas.width !== cw || this.canvas.height !== ch) {
+        this.canvas.width = cw;
+        this.canvas.height = ch;
+      }
+
+      const ctx = this.ctx;
+      const C = this.getColors();
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      const vx0 = -this.tx / this.scale;
+      const vy0 = -this.ty / this.scale;
+      const vx1 = (rect.width - this.tx) / this.scale;
+      const vy1 = (rect.height - this.ty) / this.scale;
+
+      ctx.save();
+      ctx.translate(this.tx, this.ty);
+      ctx.scale(this.scale, this.scale);
+
+      // Draw orthogonal hierarchy connectors
+      ctx.strokeStyle = C.edge;
+      ctx.lineWidth = Math.max(1.2, 1.5 / Math.sqrt(this.scale));
+      for (let i = 0; i < this.treeEdges.length; i++) {
+        const [pid, cid] = this.treeEdges[i];
+        const pb = this.boxById.get(pid);
+        const cb = this.boxById.get(cid);
+        if (!pb || !cb) continue;
+        const x1 = pb.x + pb.w / 2;
+        const y1 = pb.y + pb.h;
+        const x2 = cb.x + cb.w / 2;
+        const y2 = cb.y;
+        const midY = y1 + (y2 - y1) / 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x1, midY);
+        ctx.lineTo(x2, midY);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      // Draw WBS boxes
+      const LEVEL_COLORS = ["#3b82f6", "#8b5cf6", "#10b981", "#f59e0b", "#ec4899", "#06b6d4"];
+      for (let i = 0; i < this.boxes.length; i++) {
+        const b = this.boxes[i];
+        if (b.x + b.w < vx0 || b.x > vx1 || b.y + b.h < vy0 || b.y > vy1) continue;
+        const w = b.wbs;
+        const accent = LEVEL_COLORS[w.level % LEVEL_COLORS.length];
+        const isSel = w.id === this.selectedWbsId;
+        const isHov = w.id === this.hoveredWbsId;
+
+        ctx.fillStyle = C.cardBg;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+
+        // Top color bar
+        ctx.fillStyle = accent;
+        ctx.fillRect(b.x, b.y, b.w, 5);
+
+        ctx.strokeStyle = isSel ? C.accent : isHov ? "#93c5fd" : C.cardBorder;
+        ctx.lineWidth = isSel ? 2.5 : 1.2;
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+        if (this.scale >= 0.28) {
+          ctx.fillStyle = C.muted;
+          ctx.font = "700 10px -apple-system, Segoe UI, sans-serif";
+          ctx.fillText(truncateText(ctx, `L${w.level} • ${w.code || w.id}`, b.w - 18), b.x + 10, b.y + 20);
+
+          ctx.fillStyle = C.text;
+          ctx.font = "600 12px -apple-system, Segoe UI, sans-serif";
+          ctx.fillText(truncateText(ctx, w.name || "(WBS)", b.w - 18), b.x + 10, b.y + 38);
+
+          ctx.fillStyle = C.muted;
+          ctx.font = "10.5px -apple-system, Segoe UI, sans-serif";
+          const dates = `${w.start || "—"} → ${w.finish || "—"}`;
+          ctx.fillText(truncateText(ctx, dates, b.w - 18), b.x + 10, b.y + 55);
+
+          const fst = this.filteredStats && this.filteredStats.get(w.id);
+          const dispTotal = fst ? fst.total : w.total_task_count;
+          const dispCrit = fst ? fst.crit : w.critical_count;
+          ctx.fillStyle = dispCrit > 0 ? C.crit : C.muted;
+          const cntTxt = I18N.t("wbsTasksCount", dispTotal, dispCrit);
+          ctx.fillText(truncateText(ctx, cntTxt, b.w - 18), b.x + 10, b.y + 72);
+
+          // Optional inline tasks inside box
+          if (this.showTasks && b.tasks.length > 0 && this.scale >= 0.45) {
+            ctx.fillStyle = C.taskBg;
+            ctx.fillRect(b.x + 6, b.y + 82, b.w - 12, b.h - 88);
+            const lim = Math.min(b.tasks.length, 8);
+            ctx.font = "10px -apple-system, Segoe UI, sans-serif";
+            for (let k = 0; k < lim; k++) {
+              const t = b.tasks[k];
+              ctx.fillStyle = t.crit ? C.crit : C.text;
+              ctx.fillText(truncateText(ctx, `${t.code}: ${t.name}`, b.w - 22), b.x + 11, b.y + 96 + k * 17);
+            }
+            if (b.tasks.length > 8) {
+              ctx.fillStyle = C.muted;
+              ctx.fillText(I18N.t("moreTasks", b.tasks.length - 8), b.x + 11, b.y + 96 + lim * 17);
+            }
+          }
+        }
+
+        // Collapse / expand circle button
+        if (b.hasChildren) {
+          const bx = b.x + b.w / 2;
+          const by = b.y + b.h;
+          ctx.fillStyle = C.cardBg;
+          ctx.beginPath();
+          ctx.arc(bx, by, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = C.text;
+          ctx.font = "700 12px -apple-system, Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(b.collapsed ? "+" : "−", bx, by + 0.5);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+        }
+      }
+
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+
+  global.WbsCanvasEngine = WbsCanvasEngine;
+})(window);
+
+
+/* ===== app.js ===== */
+/**
+ * Portable XER PERT & WBS Viewer — Main Controller (Zero Server, Bilingual RU/EN).
+ */
+(function () {
+  "use strict";
+
+  const BUILTIN_FIELD_KEYS = [
+    ["start_finish", "catBasic"],
+    ["start", "catBasic"],
+    ["finish", "catBasic"],
+    ["orig_dur", "catBasic"],
+    ["rem_dur", "catBasic"],
+    ["tf", "catBasic"],
+    ["ff", "catBasic"],
+    ["pct", "catBasic"],
+    ["status", "catBasic"],
+    ["wbs", "catWbs"],
+    ["wbs_code", "catWbs"],
+    ["early_dates", "catDates"],
+    ["late_dates", "catDates"],
+    ["act_dates", "catDates"],
+    ["type", "catOther"],
+    ["cstr", "catOther"],
+    ["float_path", "catOther"],
+  ];
+
+  const DEFAULT_SELECTED_FIELD_KEYS = ["start_finish", "orig_dur", "tf"];
+
+  const state = {
+    data: null,
+    wbsById: new Map(),
+    wbsChildren: new Map(),
+    codeTypeById: new Map(),
+    codeValById: new Map(),
+    udfTypeById: new Map(),
+    taskById: new Map(),
+
+    mode: "pert",
+    groupBy: "wbs:1",
+    edgeMode: "auto",
+    traceDepth: 2,
+    reduceTransitive: false,
+    colorBy: "critical",
+    theme: localStorage.getItem("pert_portable_theme") || "light",
+
+    isolatedTaskId: null,
+    isolatedDepth: 999,
+    fullPredsMap: new Map(),
+    fullSuccsMap: new Map(),
+
+    checkedWbs: new Set(),
+    collapsedWbsTree: new Set(),
+    taskSearch: "",
+    criticalOnly: false,
+    milestonesOnly: false,
+    maxFloat: null,
+    statuses: new Set(["Not Started", "In Progress", "Completed"]),
+    codeFilters: new Map(),
+
+    allFieldDefs: [],
+    selectedFieldKeys: [...DEFAULT_SELECTED_FIELD_KEYS],
+    draftFieldKeys: [],
+
+    filteredTasks: [],
+    wbsTreeFilteredStats: null,
+    hasNonWbsFilters: false,
+    inspectedWbsBox: null,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("mainCanvas");
+  const tooltip = $("canvasTooltip");
+  const overlay = $("viewportOverlay");
+  const overlayContent = $("overlayContent");
+
+  const pertEngine = new PertCanvasEngine(canvas, {
+    onZoomChange: (s) => { $("zoomPctLabel").textContent = Math.round(s * 100) + "%"; },
+    onRelayoutNeeded: () => rebuildPertLayout(false),
+  });
+  const wbsEngine = new WbsCanvasEngine(canvas, {
+    onZoomChange: (s) => { $("zoomPctLabel").textContent = Math.round(s * 100) + "%"; },
+  });
+
+  function activeEngine() {
+    return state.mode === "pert" ? pertEngine : wbsEngine;
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showOverlay(html) {
+    overlayContent.innerHTML = html;
+    overlay.classList.remove("hidden");
+  }
+
+  function showWelcomeOverlay() {
+    showOverlay(`
+      <div style="font-size:28px;margin-bottom:8px;">📂</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:8px;">${escapeHtml(I18N.t("dropHint"))}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">${escapeHtml(I18N.t("dropSub"))}</div>
+      <button id="overlayOpenBtn" class="btn btn-primary">${escapeHtml(I18N.t("openXer"))}</button>
+    `);
+    const btn = $("overlayOpenBtn");
+    if (btn) btn.addEventListener("click", () => $("xerFileInput").click());
+  }
+
+  function hideOverlay() {
+    overlay.classList.add("hidden");
+  }
+
+  // ==================== LANGUAGE & THEME ====================
+
+  function applyLanguage(lang) {
+    I18N.setLang(lang);
+    document.title = I18N.t("appTitle");
+    $("langRuBtn").classList.toggle("active", lang === "ru");
+    $("langEnBtn").classList.toggle("active", lang === "en");
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = I18N.t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+      el.placeholder = I18N.t(el.getAttribute("data-i18n-ph"));
+    });
+    $("openXerLabel").title = I18N.t("openXerTitle");
+    $("fieldsBtn").title = I18N.t("fieldsTitle");
+    $("settingsMenuBtn").title = I18N.t("settingsTitle");
+    $("fitBtn").title = I18N.t("fitTitle");
+    $("printPdfBtn").title = I18N.t("pdfTitle");
+    $("themeBtn").title = I18N.t("themeTitle");
+    $("wbsShowTasksBtn").title = I18N.t("wbsTasksTitle");
+    $("printModalHint").innerHTML = I18N.t("printModalHint");
+    $("themeBtnLabel").textContent = state.theme === "dark" ? I18N.t("themeToLight") : I18N.t("themeToDark");
+
+    if (state.data) {
+      buildFieldDefs(state.data);
+      const prevGroup = state.groupBy;
+      const prevColor = state.colorBy;
+      populateDropdowns(state.data, prevGroup, prevColor);
+      renderWbsTree();
+      renderCodeFilters();
+      applyFiltersAndRender(false);
+      // Refresh open inspector if any
+      if (!$("rightInspector").classList.contains("hidden")) {
+        if (state.mode === "pert" && pertEngine.selectedTaskId && state.taskById.has(pertEngine.selectedTaskId)) {
+          openTaskInspector(state.taskById.get(pertEngine.selectedTaskId));
+        } else if (state.mode === "wbs" && state.inspectedWbsBox) {
+          openWbsInspector(state.inspectedWbsBox);
+        }
+      }
+    } else {
+      showWelcomeOverlay();
+      updateStatusBar(0, 0, 0, 0, 0);
+    }
+  }
+
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("pert_portable_theme", theme);
+    $("themeBtnLabel").textContent = theme === "dark" ? I18N.t("themeToLight") : I18N.t("themeToDark");
+    pertEngine.setTheme(theme);
+    wbsEngine.setTheme(theme);
+  }
+
+  // ==================== LOCAL FILE LOADING (NO SERVER) ====================
+
+  function handleXerFile(file) {
+    if (!file) return;
+    showOverlay(`<b>${escapeHtml(I18N.t("parsing"))}</b><br><span style="color:var(--text-muted);font-size:12px;">${escapeHtml(file.name)}</span>`);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setTimeout(() => {
+        try {
+          const data = parseXerArrayBuffer(reader.result, file.name);
+          if (!data.tasks || data.tasks.length === 0) {
+            throw new Error("No TASK rows found in file");
+          }
+          $("fileNameChip").textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+          $("fileNameChip").title = file.name;
+          $("fileNameChip").classList.remove("hidden");
+          indexProjectData(data);
+          hideOverlay();
+          applyFiltersAndRender(true);
+        } catch (err) {
+          showOverlay(`<b>${escapeHtml(I18N.t("parseError"))}:</b><br>${escapeHtml(err.message)}<br><br><button id="retryOpenBtn" class="btn btn-primary">${escapeHtml(I18N.t("openXer"))}</button>`);
+          const b = $("retryOpenBtn");
+          if (b) b.addEventListener("click", () => $("xerFileInput").click());
+        }
+      }, 20);
+    };
+    reader.onerror = () => {
+      showOverlay(`<b>${escapeHtml(I18N.t("parseError"))}</b>`);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function buildFieldDefs(data) {
+    const fields = BUILTIN_FIELD_KEYS.map(([key, catKey]) => {
+      const [label, shortLabel] = I18N.fieldMeta(key);
+      return { key, label, shortLabel, cat: I18N.t(catKey) };
+    });
+    for (const ct of data.code_types) {
+      fields.push({
+        key: `code:${ct.id}`,
+        label: `${I18N.t("codeTag")}${ct.name}`,
+        shortLabel: ct.name.slice(0, 12),
+        cat: I18N.t("catCodes"),
+      });
+    }
+    for (const ut of data.udf_types) {
+      fields.push({
+        key: `udf:${ut.id}`,
+        label: `${I18N.t("udfTag")}${ut.name}`,
+        shortLabel: ut.name.slice(0, 12),
+        cat: I18N.t("catUdf"),
+      });
+    }
+    state.allFieldDefs = fields;
+    const validKeys = new Set(fields.map((f) => f.key));
+    state.selectedFieldKeys = state.selectedFieldKeys.filter((k) => validKeys.has(k));
+    if (state.selectedFieldKeys.length === 0) state.selectedFieldKeys = [...DEFAULT_SELECTED_FIELD_KEYS];
+  }
+
+  function indexProjectData(data) {
+    state.data = data;
+    state.wbsById = new Map();
+    state.wbsChildren = new Map();
+    state.codeTypeById = new Map();
+    state.codeValById = new Map();
+    state.udfTypeById = new Map();
+    state.taskById = new Map();
+    state.checkedWbs = new Set();
+    state.collapsedWbsTree = new Set();
+    state.codeFilters = new Map();
+    state.isolatedTaskId = null;
+    $("chainBanner").classList.add("hidden");
+    pertEngine.collapsedLanes.clear();
+    pertEngine.selectedTaskId = null;
+    wbsEngine.collapsed.clear();
+    wbsEngine.selectedWbsId = null;
+
+    for (const w of data.wbs) {
+      state.wbsById.set(w.id, w);
+      state.wbsChildren.set(w.id, []);
+      state.checkedWbs.add(w.id);
+      if (w.level >= 2 && data.wbs.length > 60) state.collapsedWbsTree.add(w.id);
+    }
+    for (const w of data.wbs) {
+      if (w.parent_id && state.wbsChildren.has(w.parent_id) && w.parent_id !== w.id) {
+        state.wbsChildren.get(w.parent_id).push(w);
+      }
+    }
+    for (const ct of data.code_types) {
+      state.codeTypeById.set(ct.id, ct);
+      for (const cv of ct.values) state.codeValById.set(cv.id, cv);
+    }
+    for (const ut of data.udf_types) state.udfTypeById.set(ut.id, ut);
+    for (const t of data.tasks) state.taskById.set(t.id, t);
+
+    state.fullPredsMap = new Map();
+    state.fullSuccsMap = new Map();
+    for (const e of data.edges) {
+      const u = e[0], v = e[1];
+      let sArr = state.fullSuccsMap.get(u);
+      if (!sArr) { sArr = []; state.fullSuccsMap.set(u, sArr); }
+      sArr.push(v);
+      let pArr = state.fullPredsMap.get(v);
+      if (!pArr) { pArr = []; state.fullPredsMap.set(v, pArr); }
+      pArr.push(u);
+    }
+
+    buildFieldDefs(data);
+    populateDropdowns(data);
+    renderWbsTree();
+    renderCodeFilters();
+    closeInspector();
+  }
+
+  function populateDropdowns(data, keepGroupBy, keepColorBy) {
+    const grp = $("groupBySelect");
+    grp.innerHTML = `<option value="none">${escapeHtml(I18N.t("noGrouping"))}</option>`;
+    const maxLvl = Math.min(data.meta.max_wbs_level || 1, 7);
+    let defaultGroup = "none";
+    for (let lvl = 1; lvl <= maxLvl; lvl++) {
+      const uniq = new Set();
+      for (const t of data.tasks) {
+        const w = state.wbsById.get(t.wbs_id);
+        if (!w) continue;
+        const pids = w.path_ids || [w.id];
+        uniq.add(pids[Math.min(lvl, pids.length - 1)]);
+      }
+      const opt = document.createElement("option");
+      opt.value = `wbs:${lvl}`;
+      opt.textContent = I18N.t("wbsUpTo", lvl, uniq.size);
+      grp.appendChild(opt);
+      if (defaultGroup === "none" && uniq.size >= 2) defaultGroup = `wbs:${lvl}`;
+    }
+    if (defaultGroup === "none" && maxLvl >= 1) defaultGroup = "wbs:1";
+    for (const ct of data.code_types) {
+      const opt = document.createElement("option");
+      opt.value = `code:${ct.id}`;
+      opt.textContent = `${I18N.t("codePrefix")}${ct.name}`;
+      grp.appendChild(opt);
+    }
+    state.groupBy = keepGroupBy || defaultGroup;
+    grp.value = state.groupBy;
+
+    const wbsLvlSel = $("wbsLevelSelect");
+    const wbsTreeLvlSel = $("wbsTreeLevelSelect");
+    wbsLvlSel.innerHTML = "";
+    wbsTreeLvlSel.innerHTML = `<option value="">${escapeHtml(I18N.t("toLevelPh"))}</option>`;
+    for (let lvl = 1; lvl <= maxLvl; lvl++) {
+      const opt = document.createElement("option");
+      opt.value = String(lvl);
+      opt.textContent = I18N.t("toLevel", lvl);
+      wbsLvlSel.appendChild(opt);
+      const opt2 = document.createElement("option");
+      opt2.value = String(lvl);
+      opt2.textContent = I18N.t("toLevel", lvl);
+      wbsTreeLvlSel.appendChild(opt2);
+    }
+    const allOpt = document.createElement("option");
+    allOpt.value = "999";
+    allOpt.textContent = I18N.t("allLevels");
+    wbsLvlSel.appendChild(allOpt);
+    wbsLvlSel.value = maxLvl > 2 ? "2" : "999";
+
+    const allOpt2 = document.createElement("option");
+    allOpt2.value = "999";
+    allOpt2.textContent = I18N.t("allLevelsShort");
+    wbsTreeLvlSel.appendChild(allOpt2);
+
+    const col = $("colorBySelect");
+    col.innerHTML = `
+      <option value="critical">${escapeHtml(I18N.t("colorCritical"))}</option>
+      <option value="status">${escapeHtml(I18N.t("colorStatus"))}</option>
+      <option value="wbs">${escapeHtml(I18N.t("colorWbs"))}</option>
+    `;
+    for (const ct of data.code_types) {
+      const opt = document.createElement("option");
+      opt.value = `code:${ct.id}`;
+      opt.textContent = `${I18N.t("codePrefix")}${ct.name}`;
+      col.appendChild(opt);
+    }
+    state.colorBy = keepColorBy || state.colorBy;
+    col.value = state.colorBy;
+  }
+
+  // ==================== FIELD & COLOR ACCESSORS ====================
+
+  function getFieldValue(task, key) {
+    const dUnit = I18N.t("daysShort");
+    if (key === "start_finish") return `${task.start || "—"} → ${task.finish || "—"}`;
+    if (key === "start") return task.start || "—";
+    if (key === "finish") return task.finish || "—";
+    if (key === "orig_dur") return `${task.orig_dur} ${dUnit}`;
+    if (key === "rem_dur") return `${task.rem_dur} ${dUnit}`;
+    if (key === "tf") return task.tf !== null && task.tf !== undefined ? `${task.tf} ${dUnit}` : "—";
+    if (key === "ff") return task.ff !== null && task.ff !== undefined ? `${task.ff} ${dUnit}` : "—";
+    if (key === "pct") return `${task.pct}%`;
+    if (key === "status") return task.status || "—";
+    if (key === "wbs") { const w = state.wbsById.get(task.wbs_id); return w ? w.name : "—"; }
+    if (key === "wbs_code") { const w = state.wbsById.get(task.wbs_id); return w ? w.code : "—"; }
+    if (key === "early_dates") return `${task.early_start || "—"} → ${task.early_finish || "—"}`;
+    if (key === "late_dates") return `${task.late_start || "—"} → ${task.late_finish || "—"}`;
+    if (key === "act_dates") return `${task.act_start || "—"} → ${task.act_finish || "—"}`;
+    if (key === "type") return task.type || "—";
+    if (key === "cstr") return task.cstr ? `${task.cstr} ${task.cstr_date || ""}`.trim() : "—";
+    if (key === "float_path") return task.float_path || "—";
+    if (key.startsWith("code:")) {
+      const cid = task.codes && task.codes[key.slice(5)];
+      const cv = cid ? state.codeValById.get(cid) : null;
+      return cv ? (cv.name || cv.short) : "—";
+    }
+    if (key.startsWith("udf:")) return (task.udfs && task.udfs[key.slice(4)]) || "—";
+    return "—";
+  }
+
+  function getTaskColor(task) {
+    if (state.colorBy === "critical") {
+      if (task.crit) return "#ef4444";
+      if (task.status === "Completed") return "#10b981";
+      if (task.status === "In Progress") return "#3b82f6";
+      return "#64748b";
+    }
+    if (state.colorBy === "status") {
+      if (task.status === "Completed") return "#10b981";
+      if (task.status === "In Progress") return "#f59e0b";
+      return "#3b82f6";
+    }
+    if (state.colorBy === "wbs") return pertHashColor(task.wbs_id);
+    if (state.colorBy.startsWith("code:")) {
+      const cid = task.codes && task.codes[state.colorBy.slice(5)];
+      if (!cid) return "#475569";
+      const cv = state.codeValById.get(cid);
+      return (cv && cv.color) ? cv.color : pertHashColor(cid);
+    }
+    return "#3b82f6";
+  }
+
+  function getTaskLane(task) {
+    if (state.groupBy === "none") return { key: "__all", label: I18N.t("allTasksLane"), sublabel: "", order: 0 };
+    if (state.groupBy.startsWith("code:")) {
+      const cid = task.codes && task.codes[state.groupBy.slice(5)];
+      if (!cid) return { key: "__no_code", label: I18N.t("noCodeLane"), sublabel: "", color: "#475569", order: 999999 };
+      const cv = state.codeValById.get(cid);
+      if (!cv) return { key: cid, label: cid, sublabel: "", color: pertHashColor(cid), order: 999998 };
+      return { key: cid, label: cv.name || cv.short, sublabel: cv.short && cv.name ? cv.short : "", color: cv.color || pertHashColor(cid), order: cv.seq || 0 };
+    }
+    return { key: "__all", label: I18N.t("allTasksLane"), sublabel: "", order: 0 };
+  }
+
+  // ==================== SIDEBAR: WBS TREE & FILTERS ====================
+
+  function renderWbsTree() {
+    const container = $("wbsTreeContainer");
+    if (!state.data) { container.innerHTML = ""; return; }
+    const q = ($("wbsSearchInput").value || "").trim().toLowerCase();
+    const hideEmpty = state.hasNonWbsFilters && state.wbsTreeFilteredStats;
+    const roots = state.data.wbs.filter((w) => !w.parent_id || !state.wbsById.has(w.parent_id) || w.parent_id === w.id);
+    const frag = document.createDocumentFragment();
+
+    function getCounts(w) {
+      if (hideEmpty) {
+        const st = state.wbsTreeFilteredStats.get(w.id);
+        return st ? { total: st.total, crit: st.crit } : { total: 0, crit: 0 };
+      }
+      return { total: w.total_task_count, crit: w.critical_count };
+    }
+
+    function renderNode(w, depth) {
+      const counts = getCounts(w);
+      if (hideEmpty && counts.total === 0) return;
+      const allKids = state.wbsChildren.get(w.id) || [];
+      const kids = hideEmpty ? allKids.filter((k) => getCounts(k).total > 0) : allKids;
+
+      const matchesSelf = !q || (w.name || "").toLowerCase().includes(q) || (w.code || "").toLowerCase().includes(q);
+      if (q && !matchesSelf) {
+        let found = false;
+        const stack = [...kids];
+        while (stack.length) {
+          const cur = stack.pop();
+          if ((cur.name || "").toLowerCase().includes(q) || (cur.code || "").toLowerCase().includes(q)) { found = true; break; }
+          const ck = state.wbsChildren.get(cur.id);
+          if (ck) stack.push(...ck);
+        }
+        if (!found) return;
+      }
+
+      const isCollapsed = !q && state.collapsedWbsTree.has(w.id);
+      const row = document.createElement("div");
+      row.className = "wbs-node";
+      row.style.paddingLeft = `${4 + depth * 14}px`;
+
+      const toggle = document.createElement("span");
+      toggle.className = "wbs-toggle";
+      toggle.textContent = kids.length > 0 ? (isCollapsed ? "▸" : "▾") : "•";
+      toggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (kids.length === 0) return;
+        if (state.collapsedWbsTree.has(w.id)) state.collapsedWbsTree.delete(w.id);
+        else state.collapsedWbsTree.add(w.id);
+        renderWbsTree();
+      });
+
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = state.checkedWbs.has(w.id);
+      chk.addEventListener("change", () => {
+        setWbsSubtreeChecked(w.id, chk.checked);
+        renderWbsTree();
+        applyFiltersAndRender(false);
+      });
+
+      const name = document.createElement("span");
+      name.className = "wbs-name";
+      name.textContent = w.name || w.code;
+      name.title = I18N.t("wbsTooltip", w.path, counts.total, counts.crit);
+      name.addEventListener("dblclick", () => {
+        state.checkedWbs.clear();
+        setWbsSubtreeChecked(w.id, true);
+        renderWbsTree();
+        applyFiltersAndRender(true);
+      });
+
+      const badge = document.createElement("span");
+      badge.className = "wbs-badge" + (counts.crit > 0 ? " crit" : "");
+      badge.textContent = counts.total;
+
+      row.append(toggle, chk, name, badge);
+      frag.appendChild(row);
+      if (!isCollapsed && kids.length > 0) {
+        for (const k of kids) renderNode(k, depth + 1);
+      }
+    }
+
+    for (const r of roots) renderNode(r, 0);
+    container.innerHTML = "";
+    container.appendChild(frag);
+  }
+
+  function setWbsSubtreeChecked(wbsId, checked) {
+    const stack = [wbsId];
+    while (stack.length) {
+      const id = stack.pop();
+      if (checked) state.checkedWbs.add(id);
+      else state.checkedWbs.delete(id);
+      const kids = state.wbsChildren.get(id);
+      if (kids) for (const k of kids) stack.push(k.id);
+    }
+  }
+
+  function renderCodeFilters() {
+    const container = $("codeFiltersContainer");
+    container.innerHTML = "";
+    if (!state.data || state.data.code_types.length === 0) {
+      container.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">${escapeHtml(I18N.t("noCodes"))}</div>`;
+      return;
+    }
+    for (const ct of state.data.code_types) {
+      if (!ct.values || ct.values.length === 0) continue;
+      const details = document.createElement("details");
+      details.className = "code-filter-group";
+      const selectedSet = state.codeFilters.get(ct.id);
+      const summary = document.createElement("summary");
+      summary.innerHTML = `<span>${escapeHtml(ct.name)}</span>` +
+        (selectedSet && selectedSet.size > 0
+          ? `<span class="code-filter-active-badge">${selectedSet.size}</span>`
+          : `<span style="color:var(--text-muted);font-size:11px;">${ct.values.length}</span>`);
+
+      const list = document.createElement("div");
+      list.className = "code-filter-list";
+      for (const cv of ct.values) {
+        const lbl = document.createElement("label");
+        lbl.className = "chk-row";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = !!(selectedSet && selectedSet.has(cv.id));
+        chk.addEventListener("change", () => {
+          let s = state.codeFilters.get(ct.id);
+          if (!s) { s = new Set(); state.codeFilters.set(ct.id, s); }
+          if (chk.checked) s.add(cv.id); else s.delete(cv.id);
+          if (s.size === 0) state.codeFilters.delete(ct.id);
+          summary.innerHTML = `<span>${escapeHtml(ct.name)}</span>` +
+            (s.size > 0 ? `<span class="code-filter-active-badge">${s.size}</span>` : `<span style="color:var(--text-muted);font-size:11px;">${ct.values.length}</span>`);
+          applyFiltersAndRender(true);
+        });
+        const dot = document.createElement("span");
+        dot.className = "color-dot";
+        dot.style.background = cv.color || pertHashColor(cv.id);
+        const txt = document.createElement("span");
+        txt.textContent = cv.name ? `${cv.short} — ${cv.name}` : cv.short;
+        lbl.append(chk, dot, txt);
+        list.appendChild(lbl);
+      }
+      details.append(summary, list);
+      container.appendChild(details);
+    }
+  }
+
+  // ==================== ISOLATE CHAIN & FILTERING ====================
+
+  function computeFullChainIds(centerId, maxDepth) {
+    const chain = new Set([centerId]);
+    let frontier = [centerId];
+    const visUp = new Set([centerId]);
+    for (let d = 0; d < maxDepth && frontier.length > 0; d++) {
+      const next = [];
+      for (const id of frontier) {
+        const ins = state.fullPredsMap.get(id);
+        if (!ins) continue;
+        for (const p of ins) {
+          chain.add(p);
+          if (!visUp.has(p)) { visUp.add(p); next.push(p); }
+        }
+      }
+      frontier = next;
+    }
+    frontier = [centerId];
+    const visDn = new Set([centerId]);
+    for (let d = 0; d < maxDepth && frontier.length > 0; d++) {
+      const next = [];
+      for (const id of frontier) {
+        const outs = state.fullSuccsMap.get(id);
+        if (!outs) continue;
+        for (const s of outs) {
+          chain.add(s);
+          if (!visDn.has(s)) { visDn.add(s); next.push(s); }
+        }
+      }
+      frontier = next;
+    }
+    return chain;
+  }
+
+  function isolateTaskChain(taskId, depth) {
+    const t = state.taskById.get(taskId);
+    if (!t) return;
+    state.isolatedTaskId = taskId;
+    if (depth !== undefined) {
+      state.isolatedDepth = depth;
+      $("chainDepthSelect").value = String(depth);
+    }
+    if (state.mode !== "pert") setMode("pert");
+    applyFiltersAndRender(true);
+    pertEngine.selectTask(taskId);
+    openTaskInspector(t);
+  }
+
+  function exitIsolatedChain() {
+    if (!state.isolatedTaskId) return;
+    state.isolatedTaskId = null;
+    $("chainBanner").classList.add("hidden");
+    applyFiltersAndRender(true);
+  }
+
+  function applyFiltersAndRender(autoFit) {
+    if (!state.data) return;
+    const tasks = state.data.tasks;
+    const out = [];
+    let critCount = 0;
+
+    if (state.isolatedTaskId && state.taskById.has(state.isolatedTaskId)) {
+      const chainIds = computeFullChainIds(state.isolatedTaskId, state.isolatedDepth);
+      for (const t of tasks) {
+        if (!chainIds.has(t.id)) continue;
+        out.push(t);
+        if (t.crit) critCount++;
+      }
+      const centerTask = state.taskById.get(state.isolatedTaskId);
+      $("chainBannerText").textContent = I18N.t("chainBanner", centerTask.code, centerTask.name, out.length);
+      $("chainBanner").classList.remove("hidden");
+    } else {
+      $("chainBanner").classList.add("hidden");
+      const q = state.taskSearch.trim().toLowerCase();
+      const hasNonWbs = !!(q || state.criticalOnly || state.milestonesOnly || state.maxFloat !== null || state.statuses.size < 3 || state.codeFilters.size > 0);
+      state.hasNonWbsFilters = hasNonWbs;
+      const wbsStats = hasNonWbs ? new Map() : null;
+      if (wbsStats) for (const w of state.data.wbs) wbsStats.set(w.id, { total: 0, crit: 0 });
+
+      for (const t of tasks) {
+        if (state.criticalOnly && !t.crit) continue;
+        if (state.milestonesOnly && !t.mile) continue;
+        if (state.maxFloat !== null && (t.tf === null || t.tf > state.maxFloat)) continue;
+        if (state.statuses.size < 3 && !state.statuses.has(t.status)) continue;
+        if (state.codeFilters.size > 0) {
+          let ok = true;
+          for (const [tid, allowed] of state.codeFilters.entries()) {
+            const assigned = t.codes && t.codes[tid];
+            if (!assigned || !allowed.has(assigned)) { ok = false; break; }
+          }
+          if (!ok) continue;
+        }
+        if (q && !(t.code || "").toLowerCase().includes(q) && !(t.name || "").toLowerCase().includes(q)) continue;
+
+        if (wbsStats && t.wbs_id && state.wbsById.has(t.wbs_id)) {
+          const w = state.wbsById.get(t.wbs_id);
+          for (const pid of (w.path_ids || [w.id])) {
+            const st = wbsStats.get(pid);
+            if (st) { st.total++; if (t.crit) st.crit++; }
+          }
+        }
+        if (t.wbs_id && state.wbsById.has(t.wbs_id) && !state.checkedWbs.has(t.wbs_id)) continue;
+        out.push(t);
+        if (t.crit) critCount++;
+      }
+      state.wbsTreeFilteredStats = wbsStats;
+      renderWbsTree();
+    }
+
+    state.filteredTasks = out;
+    const hasAnyFilter = state.hasNonWbsFilters || (state.checkedWbs.size < state.data.wbs.length) || !!state.isolatedTaskId;
+    if (state.mode === "pert") {
+      rebuildPertLayout(autoFit, critCount);
+      refreshPertExpandSelect();
+    } else {
+      wbsEngine.setData(state.data.wbs, out, hasAnyFilter);
+      if (autoFit) wbsEngine.fitToScreen();
+      updateStatusBar(out.length, state.data.tasks.length, 0, critCount, 0);
+    }
+  }
+
+  function rebuildPertLayout(autoFit, critCountOpt) {
+    if (!state.data) return;
+    const fieldMap = new Map(state.allFieldDefs.map((f) => [f.key, f]));
+    const selectedFields = state.selectedFieldKeys.map((k) => fieldMap.get(k)).filter(Boolean);
+    const isIsolated = !!state.isolatedTaskId;
+    const wbsHierarchy = (!isIsolated && state.groupBy.startsWith("wbs:"))
+      ? { maxLevel: parseInt(state.groupBy.slice(4), 10), wbsById: state.wbsById, wbsChildren: state.wbsChildren }
+      : null;
+
+    const res = pertEngine.setGraphData(state.filteredTasks, state.data.edges, {
+      edgeMode: isIsolated ? "all" : state.edgeMode,
+      traceDepth: isIsolated ? state.isolatedDepth : state.traceDepth,
+      reduceTransitive: state.reduceTransitive,
+      colorBy: state.colorBy,
+      selectedFields,
+      fieldAccessor: getFieldValue,
+      colorAccessor: getTaskColor,
+      laneAccessor: isIsolated ? null : getTaskLane,
+      wbsHierarchy,
+    });
+
+    if (autoFit) {
+      if (isIsolated && state.filteredTasks.length > 12) pertEngine.centerOnTask(state.isolatedTaskId);
+      else pertEngine.fitToScreen(!isIsolated);
+    }
+    const critCount = critCountOpt !== undefined ? critCountOpt : state.filteredTasks.reduce((a, t) => a + (t.crit ? 1 : 0), 0);
+    updateStatusBar(state.filteredTasks.length, state.data.tasks.length, res.edgeCount, critCount, res.layoutMs);
+  }
+
+  function updateStatusBar(visTasks, totalTasks, visEdges, critCount, layoutMs) {
+    const loc = I18N.getLang() === "ru" ? "ru-RU" : "en-US";
+    $("statTasks").textContent = I18N.t("statTasks", visTasks.toLocaleString(loc), totalTasks.toLocaleString(loc));
+    $("statEdges").textContent = I18N.t("statEdges", visEdges.toLocaleString(loc));
+    $("statCrit").textContent = I18N.t("statCrit", critCount.toLocaleString(loc));
+    $("statPerf").textContent = I18N.t("statPerf", layoutMs);
+    if (state.isolatedTaskId) $("statHint").textContent = I18N.t("hintChain");
+    else if (state.mode === "pert" && state.edgeMode === "auto" && visTasks > 450) $("statHint").textContent = I18N.t("hintLarge");
+    else $("statHint").textContent = I18N.t("hintDefault");
+  }
+
+  // ==================== INSPECTOR ====================
+
+  function openTaskInspector(task) {
+    state.inspectedWbsBox = null;
+    $("rightInspector").classList.remove("hidden");
+    $("inspectorTitle").textContent = `${task.code || task.id} — ${task.name}`;
+    const w = state.wbsById.get(task.wbs_id);
+    const preds = pertEngine.predsMap.get(task.id) || [];
+    const succs = pertEngine.succsMap.get(task.id) || [];
+    const isThisIsolated = state.isolatedTaskId === task.id;
+    const dUnit = I18N.t("daysShort");
+
+    let html = `
+      <div class="insp-section">
+        <button id="isolateChainInspBtn" class="btn ${isThisIsolated ? "" : "btn-primary"}" style="width:100%;margin-bottom:10px;">
+          ${escapeHtml(isThisIsolated ? I18N.t("exitChain") : I18N.t("isolateChainBtn"))}
+        </button>
+        <div style="margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${task.crit ? `<span class="pill pill-crit">${escapeHtml(I18N.t("criticalPill"))}</span>` : `<span class="pill pill-info">${escapeHtml(I18N.t("nonCriticalPill"))}</span>`}
+          <span class="pill ${task.status === "Completed" ? "pill-ok" : task.status === "In Progress" ? "pill-warn" : "pill-info"}">${escapeHtml(task.status)}</span>
+          ${task.mile ? `<span class="pill pill-warn">${escapeHtml(I18N.t("milestonePill"))}</span>` : ""}
+        </div>
+        <div class="insp-kv">
+          <div class="insp-k">${escapeHtml(I18N.t("wbsLabel"))}</div><div class="insp-v">${escapeHtml(w ? w.path : "—")}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("startFinish"))}</div><div class="insp-v">${escapeHtml(task.start || "—")} → ${escapeHtml(task.finish || "—")}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("earlyDates"))}</div><div class="insp-v">${escapeHtml(task.early_start || "—")} → ${escapeHtml(task.early_finish || "—")}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("lateDates"))}</div><div class="insp-v">${escapeHtml(task.late_start || "—")} → ${escapeHtml(task.late_finish || "—")}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("duration"))}</div><div class="insp-v">${escapeHtml(I18N.t("planRemDur", task.orig_dur, task.rem_dur))}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("floats"))}</div><div class="insp-v">TF: ${task.tf ?? "—"} ${dUnit} | FF: ${task.ff ?? "—"} ${dUnit}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("progress"))}</div><div class="insp-v">${task.pct}%</div>
+          <div class="insp-k">${escapeHtml(I18N.t("taskType"))}</div><div class="insp-v">${escapeHtml(task.type)}</div>
+          ${task.cstr ? `<div class="insp-k">${escapeHtml(I18N.t("constraint"))}</div><div class="insp-v">${escapeHtml(task.cstr)} ${escapeHtml(task.cstr_date)}</div>` : ""}
+        </div>
+      </div>
+    `;
+
+    const codeEntries = Object.entries(task.codes || {});
+    if (codeEntries.length > 0) {
+      html += `<div class="insp-section"><div class="filter-title">${escapeHtml(I18N.t("activityCodes"))}</div><div class="insp-kv">`;
+      for (const [tid, cid] of codeEntries) {
+        const ct = state.codeTypeById.get(tid);
+        const cv = state.codeValById.get(cid);
+        if (!ct || !cv) continue;
+        html += `<div class="insp-k">${escapeHtml(ct.name)}</div><div class="insp-v">${escapeHtml(cv.name || cv.short)}</div>`;
+      }
+      html += `</div></div>`;
+    }
+
+    const udfEntries = Object.entries(task.udfs || {});
+    if (udfEntries.length > 0) {
+      html += `<div class="insp-section"><div class="filter-title">${escapeHtml(I18N.t("udfTitle"))}</div><div class="insp-kv">`;
+      for (const [uid, val] of udfEntries) {
+        const ut = state.udfTypeById.get(uid);
+        html += `<div class="insp-k">${escapeHtml(ut ? ut.name : uid)}</div><div class="insp-v">${escapeHtml(val)}</div>`;
+      }
+      html += `</div></div>`;
+    }
+
+    const dLet = I18N.t("dayLetter");
+    html += `<div class="insp-section"><div class="filter-title">${escapeHtml(I18N.t("predecessors", preds.length))}</div>`;
+    if (preds.length === 0) html += `<div style="color:var(--text-muted);font-size:12px;">${escapeHtml(I18N.t("empty"))}</div>`;
+    else for (const e of preds) {
+      const pt = state.taskById.get(e.u);
+      if (!pt) continue;
+      const lagStr = e.lag ? `${e.lag > 0 ? "+" : ""}${e.lag}${dLet}` : "";
+      html += `<div class="insp-link-item" data-jump-task="${escapeHtml(pt.id)}"><span><b>${escapeHtml(pt.code)}</b> ${escapeHtml(pt.name)}</span><span class="pill pill-warn">${e.type}${lagStr}</span></div>`;
+    }
+    html += `</div>`;
+
+    html += `<div class="insp-section"><div class="filter-title">${escapeHtml(I18N.t("successors", succs.length))}</div>`;
+    if (succs.length === 0) html += `<div style="color:var(--text-muted);font-size:12px;">${escapeHtml(I18N.t("empty"))}</div>`;
+    else for (const e of succs) {
+      const st = state.taskById.get(e.v);
+      if (!st) continue;
+      const lagStr = e.lag ? `${e.lag > 0 ? "+" : ""}${e.lag}${dLet}` : "";
+      html += `<div class="insp-link-item" data-jump-task="${escapeHtml(st.id)}"><span><b>${escapeHtml(st.code)}</b> ${escapeHtml(st.name)}</span><span class="pill pill-ok">${e.type}${lagStr}</span></div>`;
+    }
+    html += `</div>`;
+
+    const body = $("inspectorBody");
+    body.innerHTML = html;
+    $("isolateChainInspBtn").addEventListener("click", () => {
+      if (state.isolatedTaskId === task.id) exitIsolatedChain();
+      else isolateTaskChain(task.id);
+    });
+    body.querySelectorAll("[data-jump-task]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const tid = el.getAttribute("data-jump-task");
+        const target = state.taskById.get(tid);
+        if (target) { pertEngine.centerOnTask(tid); openTaskInspector(target); }
+      });
+    });
+  }
+
+  function openWbsInspector(box) {
+    state.inspectedWbsBox = box;
+    const w = box.wbs;
+    $("rightInspector").classList.remove("hidden");
+    $("inspectorTitle").textContent = `WBS: ${w.name || w.code}`;
+
+    let html = `
+      <div class="insp-section">
+        <button id="openWbsInPertBtn" class="btn btn-primary" style="width:100%;margin-bottom:10px;">${escapeHtml(I18N.t("openWbsInPert"))}</button>
+        <div class="insp-kv">
+          <div class="insp-k">${escapeHtml(I18N.t("wbsCode"))}</div><div class="insp-v">${escapeHtml(w.code)}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("level"))}</div><div class="insp-v">L${w.level}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("path"))}</div><div class="insp-v">${escapeHtml(w.path)}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("dates"))}</div><div class="insp-v">${escapeHtml(w.start || "—")} → ${escapeHtml(w.finish || "—")}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("tasksTotal"))}</div><div class="insp-v">${escapeHtml(I18N.t("directTasks", w.total_task_count, w.task_count))}</div>
+          <div class="insp-k">${escapeHtml(I18N.t("criticalTasks"))}</div><div class="insp-v">${w.critical_count}</div>
+        </div>
+      </div>
+    `;
+
+    const directTasks = box.tasks || [];
+    html += `<div class="insp-section"><div class="filter-title">${escapeHtml(I18N.t("tasksInWbs", directTasks.length))}</div>`;
+    const lim = Math.min(directTasks.length, 100);
+    for (let i = 0; i < lim; i++) {
+      const t = directTasks[i];
+      html += `<div class="insp-link-item" data-open-pert-task="${escapeHtml(t.id)}">
+        <span><b>${escapeHtml(t.code)}</b> ${escapeHtml(t.name)}</span>
+        ${t.crit ? `<span class="pill pill-crit">${escapeHtml(I18N.t("critShort"))}</span>` : ""}
+      </div>`;
+    }
+    if (directTasks.length > lim) {
+      html += `<div style="color:var(--text-muted);font-size:12px;margin-top:6px;">${escapeHtml(I18N.t("shownFirst", lim, directTasks.length))}</div>`;
+    }
+    html += `</div>`;
+
+    const body = $("inspectorBody");
+    body.innerHTML = html;
+    $("openWbsInPertBtn").addEventListener("click", () => {
+      state.checkedWbs.clear();
+      setWbsSubtreeChecked(w.id, true);
+      renderWbsTree();
+      setMode("pert");
+      applyFiltersAndRender(true);
+    });
+    body.querySelectorAll("[data-open-pert-task]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const tid = el.getAttribute("data-open-pert-task");
+        const target = state.taskById.get(tid);
+        setMode("pert");
+        applyFiltersAndRender(false);
+        if (target) { pertEngine.centerOnTask(tid); openTaskInspector(target); }
+      });
+    });
+  }
+
+  function closeInspector() {
+    state.inspectedWbsBox = null;
+    $("rightInspector").classList.add("hidden");
+  }
+
+  // ==================== FIELDS PICKER MODAL ====================
+
+  function openFieldsDialog() {
+    if (!state.data) return;
+    state.draftFieldKeys = [...state.selectedFieldKeys];
+    $("fieldsSearchInput").value = "";
+    renderFieldsDialogLists();
+    $("fieldsDialog").showModal();
+  }
+
+  function renderFieldsDialogLists() {
+    const q = ($("fieldsSearchInput").value || "").trim().toLowerCase();
+    const availEl = $("availableFieldsList");
+    const selEl = $("selectedFieldsList");
+    const draftSet = new Set(state.draftFieldKeys);
+    const byKey = new Map(state.allFieldDefs.map((f) => [f.key, f]));
+
+    availEl.innerHTML = "";
+    for (const f of state.allFieldDefs) {
+      if (q && !f.label.toLowerCase().includes(q) && !f.cat.toLowerCase().includes(q)) continue;
+      const row = document.createElement("label");
+      row.className = "field-item";
+      row.style.cursor = "pointer";
+      const left = document.createElement("span");
+      left.style.display = "flex";
+      left.style.alignItems = "center";
+      left.style.gap = "6px";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = draftSet.has(f.key);
+      chk.addEventListener("change", () => {
+        if (chk.checked) { if (!state.draftFieldKeys.includes(f.key)) state.draftFieldKeys.push(f.key); }
+        else state.draftFieldKeys = state.draftFieldKeys.filter((k) => k !== f.key);
+        renderFieldsDialogLists();
+      });
+      const txt = document.createElement("span");
+      txt.textContent = f.label;
+      left.append(chk, txt);
+      const cat = document.createElement("span");
+      cat.className = "field-cat";
+      cat.textContent = f.cat;
+      row.append(left, cat);
+      availEl.appendChild(row);
+    }
+
+    selEl.innerHTML = "";
+    if (state.draftFieldKeys.length === 0) {
+      selEl.innerHTML = `<div style="color:var(--text-muted);padding:8px;font-size:12px;">${escapeHtml(I18N.t("onlyIdNameNote"))}</div>`;
+    } else {
+      state.draftFieldKeys.forEach((k, idx) => {
+        const f = byKey.get(k);
+        if (!f) return;
+        const row = document.createElement("div");
+        row.className = "field-item";
+        const lbl = document.createElement("span");
+        lbl.textContent = `${idx + 1}. ${f.label}`;
+        const btns = document.createElement("div");
+        btns.className = "field-order-btns";
+        const up = document.createElement("button");
+        up.className = "mini-btn"; up.textContent = "↑"; up.disabled = idx === 0;
+        up.addEventListener("click", () => { [state.draftFieldKeys[idx - 1], state.draftFieldKeys[idx]] = [state.draftFieldKeys[idx], state.draftFieldKeys[idx - 1]]; renderFieldsDialogLists(); });
+        const dn = document.createElement("button");
+        dn.className = "mini-btn"; dn.textContent = "↓"; dn.disabled = idx === state.draftFieldKeys.length - 1;
+        dn.addEventListener("click", () => { [state.draftFieldKeys[idx + 1], state.draftFieldKeys[idx]] = [state.draftFieldKeys[idx], state.draftFieldKeys[idx + 1]]; renderFieldsDialogLists(); });
+        const rm = document.createElement("button");
+        rm.className = "mini-btn"; rm.textContent = "✕";
+        rm.addEventListener("click", () => { state.draftFieldKeys.splice(idx, 1); renderFieldsDialogLists(); });
+        btns.append(up, dn, rm);
+        row.append(lbl, btns);
+        selEl.appendChild(row);
+      });
+    }
+  }
+
+  // ==================== LOCAL PRESETS (localStorage) ====================
+
+  function presetStorageKey() {
+    return "pert_portable_presets_" + (state.data ? state.data.meta.filename : "default");
+  }
+
+  function loadLocalPresets() {
+    try { return JSON.parse(localStorage.getItem(presetStorageKey()) || "[]"); }
+    catch { return []; }
+  }
+
+  function saveLocalPresets(list) {
+    localStorage.setItem(presetStorageKey(), JSON.stringify(list));
+  }
+
+  function captureViewConfig() {
+    const codeFiltersObj = {};
+    for (const [k, s] of state.codeFilters.entries()) codeFiltersObj[k] = Array.from(s);
+    return {
+      mode: state.mode, groupBy: state.groupBy, edgeMode: state.edgeMode,
+      traceDepth: state.traceDepth, reduceTransitive: state.reduceTransitive,
+      colorBy: state.colorBy, fields: [...state.selectedFieldKeys],
+      criticalOnly: state.criticalOnly, milestonesOnly: state.milestonesOnly,
+      maxFloat: state.maxFloat, statuses: Array.from(state.statuses),
+      codeFilters: codeFiltersObj,
+    };
+  }
+
+  function applyViewConfig(cfg) {
+    if (!cfg) return;
+    if (cfg.mode) setMode(cfg.mode);
+    if (cfg.groupBy) { state.groupBy = cfg.groupBy; $("groupBySelect").value = cfg.groupBy; }
+    if (cfg.edgeMode) { state.edgeMode = cfg.edgeMode; $("edgeModeSelect").value = cfg.edgeMode; }
+    if (cfg.traceDepth !== undefined) { state.traceDepth = cfg.traceDepth; $("traceDepthSelect").value = String(cfg.traceDepth); }
+    if (cfg.reduceTransitive !== undefined) { state.reduceTransitive = !!cfg.reduceTransitive; $("transitiveToggle").checked = state.reduceTransitive; }
+    if (cfg.colorBy) { state.colorBy = cfg.colorBy; $("colorBySelect").value = cfg.colorBy; }
+    if (Array.isArray(cfg.fields)) state.selectedFieldKeys = cfg.fields;
+    state.criticalOnly = !!cfg.criticalOnly; $("fltCriticalOnly").checked = state.criticalOnly;
+    state.milestonesOnly = !!cfg.milestonesOnly; $("fltMilestonesOnly").checked = state.milestonesOnly;
+    state.maxFloat = cfg.maxFloat ?? null; $("fltMaxFloat").value = state.maxFloat !== null ? String(state.maxFloat) : "";
+    if (Array.isArray(cfg.statuses)) {
+      state.statuses = new Set(cfg.statuses);
+      document.querySelectorAll(".status-chk").forEach((el) => { el.checked = state.statuses.has(el.value); });
+    }
+    state.codeFilters = new Map();
+    if (cfg.codeFilters && typeof cfg.codeFilters === "object") {
+      for (const [k, arr] of Object.entries(cfg.codeFilters)) {
+        if (Array.isArray(arr) && arr.length) state.codeFilters.set(k, new Set(arr));
+      }
+      renderCodeFilters();
+    }
+  }
+
+  function refreshPresetsList() {
+    const listEl = $("presetsList");
+    const presets = loadLocalPresets();
+    if (presets.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">${escapeHtml(I18N.t("noPresets"))}</div>`;
+      return;
+    }
+    listEl.innerHTML = "";
+    for (const p of presets) {
+      const row = document.createElement("div");
+      row.className = "preset-row";
+      row.innerHTML = `<div><b>${escapeHtml(p.name)}</b> <span style="color:var(--text-muted);font-size:11px;">${escapeHtml(p.updated || "")}</span></div>`;
+      const btns = document.createElement("div");
+      btns.style.display = "flex"; btns.style.gap = "6px";
+      const loadBtn = document.createElement("button");
+      loadBtn.className = "btn btn-sm"; loadBtn.textContent = I18N.t("openBtn");
+      loadBtn.addEventListener("click", () => { applyViewConfig(p.config); applyFiltersAndRender(true); $("presetsDialog").close(); });
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn btn-sm"; delBtn.textContent = "✕";
+      delBtn.addEventListener("click", () => { saveLocalPresets(loadLocalPresets().filter((x) => x.name !== p.name)); refreshPresetsList(); });
+      btns.append(loadBtn, delBtn);
+      row.appendChild(btns);
+      listEl.appendChild(row);
+    }
+  }
+
+  // ==================== CANVAS POINTER & DRAG-DROP ====================
+
+  let dragging = false, resizingSticky = false, dragMoved = false, lastX = 0, lastY = 0;
+
+  canvas.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    if (state.mode === "pert" && pertEngine.isOnStickyBorder(sx)) {
+      resizingSticky = true; e.preventDefault(); return;
+    }
+    dragging = true; dragMoved = false; lastX = e.clientX; lastY = e.clientY;
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+
+    if (resizingSticky) { pertEngine.setStickyHeaderWidth(sx); return; }
+    if (dragging) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+      lastX = e.clientX; lastY = e.clientY;
+      const eng = activeEngine(); eng.tx += dx; eng.ty += dy; eng.requestRender();
+      tooltip.classList.add("hidden");
+      return;
+    }
+    if (sx < 0 || sy < 0 || sx > rect.width || sy > rect.height) { tooltip.classList.add("hidden"); return; }
+
+    if (state.mode === "pert") {
+      if (pertEngine.isOnStickyBorder(sx)) { canvas.style.cursor = "col-resize"; tooltip.classList.add("hidden"); return; }
+      const hit = pertEngine.hitTest(sx, sy);
+      const newHover = hit && hit.type === "node" ? hit.node.task.id : null;
+      const newHoverLane = hit && hit.type === "lane" ? hit.lane.key : null;
+      canvas.style.cursor = (hit && (hit.type === "lane" || hit.type === "node")) ? "pointer" : "grab";
+      if (newHover !== pertEngine.hoveredTaskId || newHoverLane !== pertEngine.hoveredLaneKey) {
+        pertEngine.hoveredTaskId = newHover; pertEngine.hoveredLaneKey = newHoverLane; pertEngine.requestRender();
+      }
+      if (hit && hit.type === "node") {
+        const t = hit.node.task;
+        tooltip.innerHTML = `<b>${escapeHtml(t.code)}</b> — ${escapeHtml(t.name)}<br><span style="color:var(--text-muted)">${escapeHtml(I18N.t("tooltipMeta", t.start || "—", t.finish || "—", t.orig_dur, t.tf ?? "—", t.pct))}</span>`;
+        tooltip.style.left = Math.min(rect.width - 350, sx + 14) + "px";
+        tooltip.style.top = Math.min(rect.height - 90, sy + 14) + "px";
+        tooltip.classList.remove("hidden");
+      } else if (hit && hit.type === "lane") {
+        const l = hit.lane;
+        tooltip.innerHTML = `<b>${escapeHtml(l.label)}</b><br><span style="color:var(--text-muted)">${escapeHtml(I18N.t("clickToToggleGroup", l.collapsed, l.tasks.length))}</span>`;
+        tooltip.style.left = Math.min(rect.width - 350, sx + 14) + "px";
+        tooltip.style.top = Math.min(rect.height - 90, sy + 14) + "px";
+        tooltip.classList.remove("hidden");
+      } else tooltip.classList.add("hidden");
+    } else {
+      const hit = wbsEngine.hitTest(sx, sy);
+      const newHover = hit ? hit.box.wbs.id : null;
+      if (newHover !== wbsEngine.hoveredWbsId) { wbsEngine.hoveredWbsId = newHover; wbsEngine.requestRender(); }
+      tooltip.classList.add("hidden");
+    }
+  });
+
+  window.addEventListener("mouseup", (e) => {
+    if (resizingSticky) { resizingSticky = false; return; }
+    if (!dragging) return;
+    dragging = false;
+    if (dragMoved) return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    if (state.mode === "pert") {
+      const hit = pertEngine.hitTest(sx, sy);
+      if (!hit) { pertEngine.selectTask(null); closeInspector(); }
+      else if (hit.type === "lane") {
+        const key = hit.lane.key;
+        if (pertEngine.collapsedLanes.has(key)) pertEngine.collapsedLanes.delete(key);
+        else pertEngine.collapsedLanes.add(key);
+        rebuildPertLayout(false);
+      } else if (hit.type === "node") {
+        pertEngine.selectTask(hit.node.task.id);
+        openTaskInspector(hit.node.task);
+      }
+    } else {
+      const hit = wbsEngine.hitTest(sx, sy);
+      if (!hit) { wbsEngine.selectedWbsId = null; wbsEngine.requestRender(); closeInspector(); }
+      else if (hit.type === "toggle") {
+        const id = hit.box.wbs.id;
+        if (wbsEngine.collapsed.has(id)) wbsEngine.collapsed.delete(id);
+        else wbsEngine.collapsed.add(id);
+        wbsEngine.relayout();
+      } else if (hit.type === "wbs") {
+        wbsEngine.selectedWbsId = hit.box.wbs.id; wbsEngine.requestRender(); openWbsInspector(hit.box);
+      }
+    }
+  });
+
+  canvas.addEventListener("dblclick", (e) => {
+    if (state.mode !== "pert") return;
+    const rect = canvas.getBoundingClientRect();
+    const hit = pertEngine.hitTest(e.clientX - rect.left, e.clientY - rect.top);
+    if (hit && hit.type === "node") isolateTaskChain(hit.node.task.id);
+  });
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    activeEngine().zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
+
+  window.addEventListener("resize", () => activeEngine().requestRender());
+
+  // Drag-and-drop .XER anywhere on viewport
+  const vp = $("viewport");
+  vp.addEventListener("dragover", (e) => { e.preventDefault(); vp.classList.add("drag-over"); });
+  vp.addEventListener("dragleave", () => vp.classList.remove("drag-over"));
+  vp.addEventListener("drop", (e) => {
+    e.preventDefault();
+    vp.classList.remove("drag-over");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleXerFile(file);
+  });
+
+  // ==================== UI WIRING ====================
+
+  function setMode(mode) {
+    state.mode = mode;
+    $("modePertBtn").classList.toggle("active", mode === "pert");
+    $("modeWbsBtn").classList.toggle("active", mode === "wbs");
+    document.querySelectorAll(".pert-only").forEach((el) => el.classList.toggle("hidden", mode !== "pert"));
+    document.querySelectorAll(".wbs-only").forEach((el) => el.classList.toggle("hidden", mode !== "wbs"));
+    if (state.data) applyFiltersAndRender(true);
+  }
+
+  $("modePertBtn").addEventListener("click", () => setMode("pert"));
+  $("modeWbsBtn").addEventListener("click", () => setMode("wbs"));
+  $("xerFileInput").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) handleXerFile(f); e.target.value = ""; });
+
+  $("langRuBtn").addEventListener("click", () => applyLanguage("ru"));
+  $("langEnBtn").addEventListener("click", () => applyLanguage("en"));
+  $("themeBtn").addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
+
+  $("groupBySelect").addEventListener("change", (e) => {
+    state.groupBy = e.target.value; pertEngine.collapsedLanes.clear(); rebuildPertLayout(true); refreshPertExpandSelect();
+  });
+  $("edgeModeSelect").addEventListener("change", (e) => {
+    state.edgeMode = e.target.value;
+    $("traceDepthWrap").classList.toggle("hidden", state.edgeMode !== "trace" && state.edgeMode !== "auto");
+    pertEngine.setEdgeMode(state.edgeMode, state.traceDepth);
+  });
+  $("traceDepthSelect").addEventListener("change", (e) => {
+    state.traceDepth = parseInt(e.target.value, 10);
+    pertEngine.setEdgeMode(state.edgeMode, state.traceDepth);
+  });
+  $("transitiveToggle").addEventListener("change", (e) => { state.reduceTransitive = e.target.checked; rebuildPertLayout(false); });
+  $("colorBySelect").addEventListener("change", (e) => { state.colorBy = e.target.value; rebuildPertLayout(false); });
+
+  $("settingsMenuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("settingsPopover").classList.toggle("hidden"); });
+  document.addEventListener("click", (e) => {
+    const pop = $("settingsPopover");
+    if (!pop.classList.contains("hidden") && !pop.contains(e.target) && e.target !== $("settingsMenuBtn")) pop.classList.add("hidden");
+  });
+
+  $("exitChainBtn").addEventListener("click", exitIsolatedChain);
+  $("chainDepthSelect").addEventListener("change", (e) => { if (state.isolatedTaskId) isolateTaskChain(state.isolatedTaskId, parseInt(e.target.value, 10)); });
+
+  document.querySelectorAll(".sidebar-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".sidebar-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.getAttribute("data-tab");
+      $("paneWbs").classList.toggle("active", tab === "wbs");
+      $("paneFilters").classList.toggle("active", tab === "filters");
+    });
+  });
+
+  $("collapseLeftBtn").addEventListener("click", () => {
+    $("leftSidebar").classList.add("hidden"); $("leftSidebarResizer").classList.add("hidden"); $("expandLeftBtn").classList.remove("hidden");
+    setTimeout(() => activeEngine().requestRender(), 10);
+  });
+  $("expandLeftBtn").addEventListener("click", () => {
+    $("leftSidebar").classList.remove("hidden"); $("leftSidebarResizer").classList.remove("hidden"); $("expandLeftBtn").classList.add("hidden");
+    setTimeout(() => activeEngine().requestRender(), 10);
+  });
+
+  // Left sidebar resizer
+  (function () {
+    const resizer = $("leftSidebarResizer"), sidebar = $("leftSidebar");
+    const savedW = parseInt(localStorage.getItem("pert_sidebar_w") || "0", 10);
+    if (savedW >= 190 && savedW <= 650) sidebar.style.width = savedW + "px";
+    let active = false;
+    resizer.addEventListener("mousedown", (e) => { active = true; resizer.classList.add("active"); document.body.style.cursor = "col-resize"; e.preventDefault(); });
+    window.addEventListener("mousemove", (e) => {
+      if (!active) return;
+      const w = Math.max(190, Math.min(650, e.clientX));
+      sidebar.style.width = w + "px"; localStorage.setItem("pert_sidebar_w", String(Math.round(w))); activeEngine().requestRender();
+    });
+    window.addEventListener("mouseup", () => { if (!active) return; active = false; resizer.classList.remove("active"); document.body.style.cursor = ""; });
+  })();
+
+  $("closeInspectorBtn").addEventListener("click", () => { pertEngine.selectTask(null); closeInspector(); });
+
+  let wbsSearchTimer = 0;
+  $("wbsSearchInput").addEventListener("input", () => { clearTimeout(wbsSearchTimer); wbsSearchTimer = setTimeout(renderWbsTree, 150); });
+  $("wbsCheckAllBtn").addEventListener("click", () => { if (!state.data) return; for (const w of state.data.wbs) state.checkedWbs.add(w.id); renderWbsTree(); applyFiltersAndRender(true); });
+  $("wbsUncheckAllBtn").addEventListener("click", () => { state.checkedWbs.clear(); renderWbsTree(); applyFiltersAndRender(false); });
+  $("wbsExpandAllBtn").addEventListener("click", () => { state.collapsedWbsTree.clear(); renderWbsTree(); });
+  $("wbsCollapseAllBtn").addEventListener("click", () => { if (!state.data) return; for (const w of state.data.wbs) if (w.level >= 1) state.collapsedWbsTree.add(w.id); renderWbsTree(); });
+  $("wbsTreeLevelSelect").addEventListener("change", (e) => {
+    if (!state.data || !e.target.value) return;
+    const maxL = parseInt(e.target.value, 10);
+    state.collapsedWbsTree.clear();
+    if (maxL < 999) for (const w of state.data.wbs) if (w.level >= maxL) state.collapsedWbsTree.add(w.id);
+    renderWbsTree(); e.target.value = "";
+  });
+
+  let searchTimer = 0;
+  $("taskSearchInput").addEventListener("input", (e) => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.taskSearch = e.target.value; applyFiltersAndRender(true); }, 200); });
+  $("fltCriticalOnly").addEventListener("change", (e) => { state.criticalOnly = e.target.checked; applyFiltersAndRender(true); });
+  $("fltMilestonesOnly").addEventListener("change", (e) => { state.milestonesOnly = e.target.checked; applyFiltersAndRender(true); });
+  $("fltMaxFloat").addEventListener("input", (e) => { const v = e.target.value.trim(); state.maxFloat = v === "" ? null : parseFloat(v); applyFiltersAndRender(true); });
+  document.querySelectorAll(".status-chk").forEach((chk) => {
+    chk.addEventListener("change", () => { if (chk.checked) state.statuses.add(chk.value); else state.statuses.delete(chk.value); applyFiltersAndRender(true); });
+  });
+  $("resetFiltersBtn").addEventListener("click", () => {
+    state.taskSearch = ""; $("taskSearchInput").value = "";
+    state.criticalOnly = false; $("fltCriticalOnly").checked = false;
+    state.milestonesOnly = false; $("fltMilestonesOnly").checked = false;
+    state.maxFloat = null; $("fltMaxFloat").value = "";
+    state.statuses = new Set(["Not Started", "In Progress", "Completed"]);
+    document.querySelectorAll(".status-chk").forEach((c) => { c.checked = true; });
+    state.codeFilters.clear();
+    if (state.data) { for (const w of state.data.wbs) state.checkedWbs.add(w.id); renderWbsTree(); renderCodeFilters(); }
+    applyFiltersAndRender(true);
+  });
+
+  $("zoomInBtn").addEventListener("click", () => activeEngine().zoomBy(1.25));
+  $("zoomOutBtn").addEventListener("click", () => activeEngine().zoomBy(0.8));
+  $("fitBtn").addEventListener("click", () => activeEngine().fitToScreen());
+  $("collapseLanesBtn").addEventListener("click", () => {
+    const leaf = pertEngine.lanes.filter((l) => !l.isHeaderOnly);
+    for (const l of (leaf.length ? leaf : pertEngine.lanes)) pertEngine.collapsedLanes.add(l.key);
+    rebuildPertLayout(true);
+  });
+  $("expandLanesBtn").addEventListener("click", () => { pertEngine.collapsedLanes.clear(); rebuildPertLayout(true); });
+
+  function refreshPertExpandSelect() {
+    const sel = $("pertExpandLevelSelect");
+    if (!sel || !state.data) return;
+    sel.innerHTML = "";
+    if (state.isolatedTaskId || state.groupBy === "none") { sel.classList.add("hidden"); return; }
+    sel.classList.remove("hidden");
+    if (state.groupBy.startsWith("wbs:")) {
+      const maxLvl = parseInt(state.groupBy.slice(4), 10);
+      sel.innerHTML = `<option value="">${escapeHtml(I18N.t("expandToPh"))}</option>`;
+      for (let lvl = 1; lvl <= maxLvl; lvl++) {
+        const opt = document.createElement("option"); opt.value = `lvl:${lvl}`; opt.textContent = I18N.t("levelOpt", lvl); sel.appendChild(opt);
+      }
+      const allOpt = document.createElement("option"); allOpt.value = "lvl:999"; allOpt.textContent = I18N.t("allCards"); sel.appendChild(allOpt);
+    } else if (state.groupBy.startsWith("code:")) {
+      sel.innerHTML = `<option value="">${escapeHtml(I18N.t("expandCodePh"))}</option><option value="code:__ALL__">${escapeHtml(I18N.t("allCodes"))}</option>`;
+      const seen = new Set();
+      for (const l of pertEngine.lanes) {
+        if (seen.has(l.key)) continue; seen.add(l.key);
+        const opt = document.createElement("option"); opt.value = `code:${l.key}`; opt.textContent = I18N.t("onlyCode", l.label.slice(0, 26)); sel.appendChild(opt);
+      }
+    }
+  }
+
+  $("pertExpandLevelSelect").addEventListener("change", (e) => {
+    const val = e.target.value;
+    if (!val || !state.data) return;
+    if (val.startsWith("lvl:")) {
+      const targetLvl = parseInt(val.slice(4), 10);
+      pertEngine.collapsedLanes.clear();
+      if (targetLvl < 999) for (const w of state.data.wbs) if (w.level >= targetLvl) pertEngine.collapsedLanes.add(w.id);
+      rebuildPertLayout(true);
+    } else if (val.startsWith("code:")) {
+      const codeKey = val.slice(5);
+      pertEngine.collapsedLanes.clear();
+      if (codeKey !== "__ALL__") for (const l of pertEngine.lanes) if (l.key !== codeKey) pertEngine.collapsedLanes.add(l.key);
+      rebuildPertLayout(true);
+    }
+    e.target.value = "";
+  });
+
+  $("wbsShowTasksBtn").addEventListener("click", (e) => { wbsEngine.showTasks = !wbsEngine.showTasks; e.currentTarget.classList.toggle("active", wbsEngine.showTasks); wbsEngine.relayout(); });
+  $("wbsLevelSelect").addEventListener("change", (e) => wbsEngine.expandToLevel(parseInt(e.target.value, 10)));
+
+  $("exportPngBtn").addEventListener("click", () => {
+    const a = document.createElement("a"); a.download = `pert_view_${Date.now()}.png`; a.href = canvas.toDataURL("image/png"); a.click();
+  });
+
+  $("printPdfBtn").addEventListener("click", () => { if (state.data) $("printDialog").showModal(); });
+  $("confirmPrintBtn").addEventListener("click", () => {
+    const scope = (document.querySelector('input[name="printScope"]:checked') || {}).value || "viewport";
+    const forceWhite = $("printForceWhite").checked;
+    const includeHeader = $("printIncludeHeader").checked;
+    $("printDialog").close();
+    runPrintToPdf(scope, forceWhite, includeHeader);
+  });
+
+  function runPrintToPdf(scope, forceWhite, includeHeader) {
+    const eng = activeEngine();
+    const prevTheme = eng.theme, prevTx = eng.tx, prevTy = eng.ty, prevScale = eng.scale;
+    const prevW = canvas.width, prevH = canvas.height, prevSW = canvas.style.width, prevSH = canvas.style.height;
+    try {
+      if (forceWhite) eng.theme = "light";
+      if (scope === "full") {
+        const rect = canvas.getBoundingClientRect();
+        const targetW = Math.min(3200, Math.max(rect.width * 2, 1800));
+        const targetH = Math.min(2200, Math.max(rect.height * 2, 1200));
+        const leftPad = (state.mode === "pert" && eng.hasMultipleLanes) ? eng.stickyHeaderW + 12 : 16;
+        const sx = (targetW - leftPad - 24) / Math.max(eng.worldW, 300);
+        const sy = (targetH - 32) / Math.max(eng.worldH, 200);
+        eng.scale = Math.max(eng.minScale, Math.min(1.2, Math.min(sx, sy)));
+        eng.tx = leftPad; eng.ty = 14;
+        canvas.style.width = targetW + "px"; canvas.style.height = targetH + "px";
+      }
+      eng.render();
+      const dataUrl = canvas.toDataURL("image/png");
+      const hdr = $("printSheetHeader");
+      if (includeHeader) {
+        const projName = state.data ? state.data.meta.filename : "XER Schedule";
+        const modeLabel = state.mode === "pert" ? I18N.t("pertDiagram") : I18N.t("wbsDiagram");
+        const grpOpt = $("groupBySelect").selectedOptions[0];
+        const grpLabel = state.mode === "pert" && grpOpt ? ` • ${grpOpt.textContent}` : "";
+        const nowStr = new Date().toLocaleString(I18N.getLang() === "ru" ? "ru-RU" : "en-US");
+        hdr.innerHTML = `<div><h2>${escapeHtml(projName)} — ${escapeHtml(modeLabel)}${escapeHtml(grpLabel)}</h2></div><div>${escapeHtml($("statTasks").textContent)} • ${escapeHtml($("statCrit").textContent)} • ${escapeHtml(nowStr)}</div>`;
+        hdr.style.display = "flex";
+      } else hdr.style.display = "none";
+      const img = $("printSheetImg");
+      img.onload = () => setTimeout(() => window.print(), 60);
+      img.src = dataUrl;
+    } finally {
+      canvas.style.width = prevSW; canvas.style.height = prevSH;
+      canvas.width = prevW; canvas.height = prevH;
+      eng.theme = prevTheme; eng.tx = prevTx; eng.ty = prevTy; eng.scale = prevScale;
+      eng.render();
+    }
+  }
+
+  document.querySelectorAll("[data-close-dialog]").forEach((btn) => btn.addEventListener("click", () => $(btn.getAttribute("data-close-dialog")).close()));
+  $("fieldsBtn").addEventListener("click", openFieldsDialog);
+  $("fieldsSearchInput").addEventListener("input", renderFieldsDialogLists);
+  $("fieldsResetBtn").addEventListener("click", () => { state.draftFieldKeys = [...DEFAULT_SELECTED_FIELD_KEYS]; renderFieldsDialogLists(); });
+  $("fieldsClearBtn").addEventListener("click", () => { state.draftFieldKeys = []; renderFieldsDialogLists(); });
+  $("applyFieldsBtn").addEventListener("click", () => { state.selectedFieldKeys = [...state.draftFieldKeys]; $("fieldsDialog").close(); rebuildPertLayout(false); });
+
+  $("presetsBtn").addEventListener("click", () => { if (!state.data) return; refreshPresetsList(); $("presetsDialog").showModal(); });
+  $("savePresetBtn").addEventListener("click", () => {
+    const name = $("newPresetNameInput").value.trim();
+    if (!name || !state.data) return;
+    const list = loadLocalPresets().filter((p) => p.name !== name);
+    list.unshift({ name, updated: new Date().toLocaleString(I18N.getLang() === "ru" ? "ru-RU" : "en-US"), config: captureViewConfig() });
+    saveLocalPresets(list);
+    $("newPresetNameInput").value = "";
+    refreshPresetsList();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === "Escape") {
+      $("settingsPopover").classList.add("hidden");
+      if (state.isolatedTaskId) exitIsolatedChain();
+      else { pertEngine.selectTask(null); closeInspector(); }
+    } else if (e.key === "f" || e.key === "F" || e.key === "а" || e.key === "А") {
+      activeEngine().fitToScreen();
+    }
+  });
+
+  // INIT
+  applyTheme(state.theme);
+  applyLanguage(I18N.getLang());
+})();
+</script>
+</body>
+</html>
