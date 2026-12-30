@@ -1330,6 +1330,113 @@
 
   $("exportExcelBtn").addEventListener("click", exportCurrentViewToExcel);
 
+  function buildVisualPertSheet(extraFields, succsByTask) {
+    if (state.mode !== "pert") rebuildPertLayout(false);
+
+    const S = XLSX_STYLE;
+    const lanes = pertEngine.lanes || [];
+    let maxLayer = 0;
+    for (const l of lanes) {
+      for (const n of (l.nodes || [])) if (n.layer > maxLayer) maxLayer = n.layer;
+    }
+    const numLayers = Math.min(maxLayer + 1, 60);
+    const totalCols = 1 + numLayers * 2 - 1;
+
+    const headers = [I18N.t("xlsxPertGroupCol")];
+    const widths = [34];
+    for (let lv = 0; lv < numLayers; lv++) {
+      headers.push(I18N.t("xlsxPertStage", lv + 1));
+      widths.push(30);
+      if (lv < numLayers - 1) { headers.push(""); widths.push(4); }
+    }
+
+    const rows = [];
+    const tShort = I18N.t("tasksShort");
+    const cShort = I18N.t("critShortDot");
+    const colTag = I18N.t("xlsxCollapsed");
+
+    for (const lane of lanes) {
+      const depth = lane.depth || 0;
+      const indent = "  ".repeat(depth);
+      const lvlTag = lane.levelTag ? `[${lane.levelTag}] ` : "";
+      const dates = lane.minStart || lane.maxFinish ? ` (${lane.minStart || "?"} → ${lane.maxFinish || "?"})` : "";
+
+      if (lane.isHeaderOnly) {
+        const wbsStyle = depth <= 1 ? S.WBS_L1 : depth <= 3 ? S.WBS_L2 : S.WBS_L3;
+        const cells = new Array(totalCols).fill(null);
+        cells[0] = { v: `${indent}${lvlTag}${lane.label}`, s: wbsStyle };
+        const summaryTxt = `${lane.tasks.length} ${tShort}` + (lane.critCount ? ` • ${cShort} ${lane.critCount}` : "") + dates + (lane.collapsed ? ` ${colTag}` : "");
+        if (totalCols > 1) cells[1] = { v: summaryTxt, s: wbsStyle };
+        for (let c = 2; c < Math.min(totalCols, 8); c++) cells[c] = { v: "", s: wbsStyle };
+        rows.push({ cells, ht: 22, outlineLevel: depth });
+        continue;
+      }
+
+      if (lane.collapsed) {
+        const cells = new Array(totalCols).fill(null);
+        cells[0] = { v: `${indent}${lvlTag}${lane.label}`, s: S.LANE_LABEL };
+        if (totalCols > 1) {
+          cells[1] = { v: `${colTag} ${lane.tasks.length} ${tShort}${lane.critCount ? ` • ${cShort} ${lane.critCount}` : ""}${dates}`, s: S.WBS_L3 };
+        }
+        rows.push({ cells, ht: 22, outlineLevel: depth });
+        continue;
+      }
+
+      const buckets = new Map();
+      let maxStack = 1;
+      for (const n of (lane.nodes || [])) {
+        const lv = Math.min(n.layer, numLayers - 1);
+        let arr = buckets.get(lv);
+        if (!arr) { arr = []; buckets.set(lv, arr); }
+        arr.push(n);
+      }
+      for (const arr of buckets.values()) {
+        arr.sort((a, b) => a.y - b.y);
+        if (arr.length > maxStack) maxStack = arr.length;
+      }
+
+      const rowOutline = pertEngine.hasMultipleLanes ? depth + 1 : 0;
+      for (let rIdx = 0; rIdx < maxStack; rIdx++) {
+        const cells = new Array(totalCols).fill(null);
+        if (rIdx === 0 && pertEngine.hasMultipleLanes) {
+          cells[0] = { v: `${indent}${lvlTag}${lane.label}\n(${lane.tasks.length} ${tShort}${lane.critCount ? `, ${cShort} ${lane.critCount}` : ""})`, s: S.LANE_LABEL };
+        } else if (pertEngine.hasMultipleLanes) {
+          cells[0] = { v: "", s: S.LANE_LABEL };
+        }
+
+        let maxLines = 2;
+        for (const [lv, arr] of buckets.entries()) {
+          if (rIdx >= arr.length) continue;
+          const t = arr[rIdx].task;
+          const lines = [`${t.mile ? "◆ " : ""}${t.code || t.id} — ${t.name || ""}`];
+          for (const f of extraFields) lines.push(`${f.shortLabel}: ${getFieldValue(t, f.key)}`);
+          const succTags = succsByTask.get(t.id) || [];
+          if (succTags.length > 0) {
+            lines.push(`→ ${succTags.slice(0, 3).join(", ")}${succTags.length > 3 ? ` +${succTags.length - 3}` : ""}`);
+          }
+          if (lines.length > maxLines) maxLines = lines.length;
+
+          const cardStyle = t.crit ? S.CARD_CRIT : t.mile ? S.CARD_MILE : t.status === "Completed" ? S.CARD_DONE : S.CARD_NORMAL;
+          const colIdx = 1 + lv * 2;
+          cells[colIdx] = { v: lines.join("\n"), s: cardStyle };
+          if (succTags.length > 0 && colIdx + 1 < totalCols) cells[colIdx + 1] = { v: "→", s: S.ARROW };
+        }
+
+        rows.push({ cells, ht: Math.max(36, Math.min(180, maxLines * 14 + 10)), outlineLevel: rowOutline });
+      }
+    }
+
+    return {
+      name: I18N.t("xlsxSheetPert"),
+      headers,
+      rows,
+      widths,
+      freezeColA: true,
+      outlineSummaryAbove: true,
+      autoFilter: false,
+    };
+  }
+
   function exportCurrentViewToExcel() {
     if (!state.data || state.filteredTasks.length === 0) return;
     const C = I18N.t("xlsxCols");
@@ -1356,6 +1463,8 @@
       relRows.push([tu.code, tu.name, tv.code, tv.name, type, lag || 0, (tu.crit && tv.crit) ? yes : no]);
     }
 
+    const pertSheet = buildVisualPertSheet(extraFields, succsByTask);
+
     const taskHeaders = [
       C.id, C.name, C.wbs, C.start, C.finish, C.origDur, C.tf, C.status, C.crit,
       ...extraFields.map((f) => f.label),
@@ -1381,6 +1490,7 @@
       ? `_chain_${(state.taskById.get(state.isolatedTaskId)?.code || "task")}`
       : `_${state.mode}`;
     exportXlsxWorkbook(`${baseName}${suffix}.xlsx`, [
+      pertSheet,
       { name: I18N.t("xlsxSheetTasks"), headers: taskHeaders, rows: taskRows, widths: taskWidths },
       { name: I18N.t("xlsxSheetRels"), headers: relHeaders, rows: relRows, widths: relWidths },
     ]);

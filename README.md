@@ -1,6 +1,6 @@
 # XER PERT & WBS Viewer (Portable)
 
-**[English](#english) • [Русский](#русский) • [Live Demo (GitHub Pages)](https://alekkodak-source.github.io/xer-pert-viewer/) • [Download v0.2.0](https://github.com/alekkodak-source/xer-pert-viewer/releases/tag/v0.2.0)**
+**[English](#english) • [Русский](#русский) • [Live Demo (GitHub Pages)](https://alekkodak-source.github.io/xer-pert-viewer/) • [Download v0.2.1](https://github.com/alekkodak-source/xer-pert-viewer/releases/tag/v0.2.1)**
 
 ![XER PERT & WBS Viewer — English Interface](assets/screenshot-en.png)
 
@@ -19,7 +19,7 @@ Built for **10,000+ activities** at 60 FPS, 100% offline/client-side, with insta
 - **High-Speed HTML5 Canvas PERT Engine** — viewport culling + Level of Detail (LOD) for smooth panning and zooming on **10,000+ task** schedules.
 - **Hierarchical Multi-Level WBS in PERT** — displays all parent WBS levels (`L0 → L1 → ... → LN`) above leaf groups with indentation, rollup counts/dates, click-to-collapse subtrees, resizable WBS columns, and 1-click expand-to-level / expand-to-code controls.
 - **Technologist-Friendly Chain Isolation + Filtering** — double-click any activity (or click *"Isolate chain"*) to view only its predecessors and successors with `FS`/`SS` lag pills, and apply any WBS, Activity Code, criticality, float, or search filters right inside the chain to hide noise.
-- **Native Excel Export (`.xlsx`)** — 1-click export of the current view (filtered slice or isolated chain) to a 2-sheet `.xlsx` workbook (`Activities` with your selected fields + `Relationships`), generated 100% locally in the browser.
+- **Native Visual PERT Excel Export (`.xlsx`)** — 1-click export of the current view into a 3-sheet `.xlsx` workbook: **PERT Grid** (color-coded editable activity cards laid out left-to-right by stages with `→` connectors and native Excel WBS outline grouping `+`/`−`), **Activities** (with your selected fields), and **Relationships** — generated 100% locally in the browser.
 - **Smart Relationship Modes** — *Auto (smart)* shows all links on focused slices and switches to critical-only on huge schedules; plus *Trace on click*, *Critical only*, *Inter-group interfaces*, and *Transitive reduction* (hide redundant links).
 - **WBS Hierarchy Diagram Mode** — switch between `PERT` and `WBS` views, expand/collapse by level, inspect tasks inside WBS boxes, and jump into any WBS branch in PERT with 1 click.
 - **Custom PERT Card Fields** — pick any built-in P6 fields (Dates, Durations, Total/Free Float, `% Complete`, Status, Constraints, Float Path), **Activity Codes**, and **UDFs**, and reorder them freely.
@@ -84,7 +84,7 @@ python build_portable.py
 - **Быстрый PERT-движок на HTML5 Canvas** — отсечение по экрану (viewport culling) и уровни детализации (LOD) для плавного зума и панорамирования на графиках **10 000+ работ**.
 - **Иерархия всех уровней WBS в PERT** — при выборе любого уровня ИСР отображаются все родительские уровни над ним (`L0 → L1 → ... → LN`) с отступами, сводными датами и счётчиками, сворачиванием целых веток по клику, изменением ширины колонок ИСР и быстрым раскрытием до нужного уровня или кода.
 - **Режим «Только цепочка» + фильтрация внутри цепочки** — двойной клик по любой работе (или кнопка *«Показать только цепочку этой работы»*) изолирует только её предшественников и последователей со стрелками и подписями (`FS`, `SS+5д`), при этом внутри цепочки работают все фильтры (WBS, Activity Codes, критичность, резерв, поиск), чтобы убрать лишнее.
-- **Экспорт текущего представления в Excel (`.xlsx`)** — выгрузка текущих видимых работ (с выбранными полями) и связей между ними в нативный `.xlsx` с двумя листами (`Работы` и `Связи`) в 1 клик, 100% локально в браузере.
+- **Визуальный экспорт в Excel (`.xlsx`)** — выгрузка текущего представления в нативный `.xlsx` с 3 листами: **«PERT-схема»** (цветные редактируемые карточки-ячейки слева направо по этапам со стрелками `→` и встроенной группировкой уровней WBS `+`/`−` в самом Excel), **«Работы»** (с выбранными полями) и **«Связи»** — 100% локально в браузере.
 - **Умные режимы связей** — *Авто (умный)* сразу показывает все связи на небольших срезах и автоматически переключается на критический путь на огромных графиках; также доступны *Только при клике*, *Только критические*, *Только межгрупповые* и *Убрать избыточные (транзитивные) связи*.
 - **Режим WBS-диаграммы** — переключение `PERT ↔ WBS`, сворачивание/раскрытие до любого уровня, просмотр работ внутри блоков WBS и переход в PERT по выбранной ветке в 1 клик.
 - **Конструктор полей карточки PERT** — выбирайте любые стандартные поля P6 (даты, длительности, общий/свободный резерв, `%`, статус, ограничения, Float Path), **Activity Codes** и **UDF**, и настраивайте их порядок.
