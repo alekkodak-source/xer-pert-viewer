@@ -131,6 +131,7 @@
     $("fieldsBtn").title = I18N.t("fieldsTitle");
     $("settingsMenuBtn").title = I18N.t("settingsTitle");
     $("fitBtn").title = I18N.t("fitTitle");
+    $("exportExcelBtn").title = I18N.t("excelTitle");
     $("printPdfBtn").title = I18N.t("pdfTitle");
     $("themeBtn").title = I18N.t("themeTitle");
     $("wbsShowTasksBtn").title = I18N.t("wbsTasksTitle");
@@ -626,25 +627,19 @@
     const out = [];
     let critCount = 0;
 
-    if (state.isolatedTaskId && state.taskById.has(state.isolatedTaskId)) {
-      const chainIds = computeFullChainIds(state.isolatedTaskId, state.isolatedDepth);
-      for (const t of tasks) {
-        if (!chainIds.has(t.id)) continue;
-        out.push(t);
-        if (t.crit) critCount++;
-      }
-      const centerTask = state.taskById.get(state.isolatedTaskId);
-      $("chainBannerText").textContent = I18N.t("chainBanner", centerTask.code, centerTask.name, out.length);
-      $("chainBanner").classList.remove("hidden");
-    } else {
-      $("chainBanner").classList.add("hidden");
-      const q = state.taskSearch.trim().toLowerCase();
-      const hasNonWbs = !!(q || state.criticalOnly || state.milestonesOnly || state.maxFloat !== null || state.statuses.size < 3 || state.codeFilters.size > 0);
-      state.hasNonWbsFilters = hasNonWbs;
-      const wbsStats = hasNonWbs ? new Map() : null;
-      if (wbsStats) for (const w of state.data.wbs) wbsStats.set(w.id, { total: 0, crit: 0 });
+    const isIsolated = !!(state.isolatedTaskId && state.taskById.has(state.isolatedTaskId));
+    const chainIds = isIsolated ? computeFullChainIds(state.isolatedTaskId, state.isolatedDepth) : null;
 
-      for (const t of tasks) {
+    const q = state.taskSearch.trim().toLowerCase();
+    const hasNonWbs = !!(q || state.criticalOnly || state.milestonesOnly || state.maxFloat !== null || state.statuses.size < 3 || state.codeFilters.size > 0 || isIsolated);
+    state.hasNonWbsFilters = hasNonWbs;
+    const wbsStats = hasNonWbs ? new Map() : null;
+    if (wbsStats) for (const w of state.data.wbs) wbsStats.set(w.id, { total: 0, crit: 0 });
+
+    for (const t of tasks) {
+      if (chainIds && !chainIds.has(t.id)) continue;
+      const isCenter = isIsolated && t.id === state.isolatedTaskId;
+      if (!isCenter) {
         if (state.criticalOnly && !t.crit) continue;
         if (state.milestonesOnly && !t.mile) continue;
         if (state.maxFloat !== null && (t.tf === null || t.tf > state.maxFloat)) continue;
@@ -658,20 +653,31 @@
           if (!ok) continue;
         }
         if (q && !(t.code || "").toLowerCase().includes(q) && !(t.name || "").toLowerCase().includes(q)) continue;
-
-        if (wbsStats && t.wbs_id && state.wbsById.has(t.wbs_id)) {
-          const w = state.wbsById.get(t.wbs_id);
-          for (const pid of (w.path_ids || [w.id])) {
-            const st = wbsStats.get(pid);
-            if (st) { st.total++; if (t.crit) st.crit++; }
-          }
-        }
-        if (t.wbs_id && state.wbsById.has(t.wbs_id) && !state.checkedWbs.has(t.wbs_id)) continue;
-        out.push(t);
-        if (t.crit) critCount++;
       }
-      state.wbsTreeFilteredStats = wbsStats;
-      renderWbsTree();
+
+      if (wbsStats && t.wbs_id && state.wbsById.has(t.wbs_id)) {
+        const w = state.wbsById.get(t.wbs_id);
+        for (const pid of (w.path_ids || [w.id])) {
+          const st = wbsStats.get(pid);
+          if (st) { st.total++; if (t.crit) st.crit++; }
+        }
+      }
+      if (!isCenter && t.wbs_id && state.wbsById.has(t.wbs_id) && !state.checkedWbs.has(t.wbs_id)) continue;
+      out.push(t);
+      if (t.crit) critCount++;
+    }
+
+    state.wbsTreeFilteredStats = wbsStats;
+    renderWbsTree();
+
+    if (isIsolated) {
+      const centerTask = state.taskById.get(state.isolatedTaskId);
+      $("chainBannerText").textContent = out.length < chainIds.size
+        ? I18N.t("chainBannerFiltered", centerTask.code, centerTask.name, out.length, chainIds.size)
+        : I18N.t("chainBanner", centerTask.code, centerTask.name, out.length);
+      $("chainBanner").classList.remove("hidden");
+    } else {
+      $("chainBanner").classList.add("hidden");
     }
 
     state.filteredTasks = out;
@@ -1321,6 +1327,64 @@
   $("exportPngBtn").addEventListener("click", () => {
     const a = document.createElement("a"); a.download = `pert_view_${Date.now()}.png`; a.href = canvas.toDataURL("image/png"); a.click();
   });
+
+  $("exportExcelBtn").addEventListener("click", exportCurrentViewToExcel);
+
+  function exportCurrentViewToExcel() {
+    if (!state.data || state.filteredTasks.length === 0) return;
+    const C = I18N.t("xlsxCols");
+    const yes = I18N.t("xlsxYes"), no = I18N.t("xlsxNo");
+    const dLet = I18N.t("dayLetter");
+    const fieldMap = new Map(state.allFieldDefs.map((f) => [f.key, f]));
+    const extraFields = state.selectedFieldKeys.map((k) => fieldMap.get(k)).filter(Boolean);
+    const visIds = new Set(state.filteredTasks.map((t) => t.id));
+
+    const predsByTask = new Map();
+    const succsByTask = new Map();
+    const relRows = [];
+    for (const e of state.data.edges) {
+      const [u, v, type, lag] = e;
+      if (!visIds.has(u) || !visIds.has(v)) continue;
+      const tu = state.taskById.get(u);
+      const tv = state.taskById.get(v);
+      if (!tu || !tv) continue;
+      const lagStr = lag ? `${lag > 0 ? "+" : ""}${lag}${dLet}` : "";
+      if (!predsByTask.has(v)) predsByTask.set(v, []);
+      predsByTask.get(v).push(`${tu.code}(${type}${lagStr})`);
+      if (!succsByTask.has(u)) succsByTask.set(u, []);
+      succsByTask.get(u).push(`${tv.code}(${type}${lagStr})`);
+      relRows.push([tu.code, tu.name, tv.code, tv.name, type, lag || 0, (tu.crit && tv.crit) ? yes : no]);
+    }
+
+    const taskHeaders = [
+      C.id, C.name, C.wbs, C.start, C.finish, C.origDur, C.tf, C.status, C.crit,
+      ...extraFields.map((f) => f.label),
+      C.preds, C.succs,
+    ];
+    const taskWidths = [16, 42, 40, 12, 12, 15, 15, 14, 13, ...extraFields.map(() => 20), 28, 28];
+    const taskRows = state.filteredTasks.map((t) => {
+      const w = state.wbsById.get(t.wbs_id);
+      return [
+        t.code || t.id, t.name || "", w ? w.path : "", t.start || "", t.finish || "",
+        t.orig_dur, t.tf ?? "", t.status || "", t.crit ? yes : no,
+        ...extraFields.map((f) => getFieldValue(t, f.key)),
+        (predsByTask.get(t.id) || []).join(", "),
+        (succsByTask.get(t.id) || []).join(", "),
+      ];
+    });
+
+    const relHeaders = [C.predId, C.predName, C.succId, C.succName, C.relType, C.lag, C.critRel];
+    const relWidths = [18, 38, 18, 38, 12, 12, 18];
+
+    const baseName = (state.data.meta.filename || "schedule").replace(/\.xer$/i, "");
+    const suffix = state.isolatedTaskId
+      ? `_chain_${(state.taskById.get(state.isolatedTaskId)?.code || "task")}`
+      : `_${state.mode}`;
+    exportXlsxWorkbook(`${baseName}${suffix}.xlsx`, [
+      { name: I18N.t("xlsxSheetTasks"), headers: taskHeaders, rows: taskRows, widths: taskWidths },
+      { name: I18N.t("xlsxSheetRels"), headers: relHeaders, rows: relRows, widths: relWidths },
+    ]);
+  }
 
   $("printPdfBtn").addEventListener("click", () => { if (state.data) $("printDialog").showModal(); });
   $("confirmPrintBtn").addEventListener("click", () => {

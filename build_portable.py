@@ -11,6 +11,7 @@ OUT = ROOT / "XER_PERT_Viewer.html"
 JS_ORDER = [
     "i18n.js",
     "xer_parser.js",
+    "xlsx_export.js",
     "canvas_pert.js",
     "canvas_wbs.js",
     "app.js",

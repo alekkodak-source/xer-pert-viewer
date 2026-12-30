@@ -1,6 +1,6 @@
 # XER PERT & WBS Viewer (Portable)
 
-**[English](#english) • [Русский](#русский) • [Live Demo (GitHub Pages)](https://alekkodak-source.github.io/xer-pert-viewer/) • [Download v0.1.0](https://github.com/alekkodak-source/xer-pert-viewer/releases/tag/v0.1.0)**
+**[English](#english) • [Русский](#русский) • [Live Demo (GitHub Pages)](https://alekkodak-source.github.io/xer-pert-viewer/) • [Download v0.2.0](https://github.com/alekkodak-source/xer-pert-viewer/releases/tag/v0.2.0)**
 
 ![XER PERT & WBS Viewer — English Interface](assets/screenshot-en.png)
 
@@ -18,7 +18,8 @@ Built for **10,000+ activities** at 60 FPS, 100% offline/client-side, with insta
 - **Single Portable HTML File (`XER_PERT_Viewer.html`, ~195 KB)** — no Python, no Node.js, no server, no CDN. Double-click to run in Chrome, Edge, or Firefox on Windows, macOS, or Linux.
 - **High-Speed HTML5 Canvas PERT Engine** — viewport culling + Level of Detail (LOD) for smooth panning and zooming on **10,000+ task** schedules.
 - **Hierarchical Multi-Level WBS in PERT** — displays all parent WBS levels (`L0 → L1 → ... → LN`) above leaf groups with indentation, rollup counts/dates, click-to-collapse subtrees, resizable WBS columns, and 1-click expand-to-level / expand-to-code controls.
-- **Technologist-Friendly Chain Isolation** — double-click any activity (or click *"Isolate chain"*) to view only its predecessors and successors with `FS`/`SS` lag pills, ready to review or print to **PDF**.
+- **Technologist-Friendly Chain Isolation + Filtering** — double-click any activity (or click *"Isolate chain"*) to view only its predecessors and successors with `FS`/`SS` lag pills, and apply any WBS, Activity Code, criticality, float, or search filters right inside the chain to hide noise.
+- **Native Excel Export (`.xlsx`)** — 1-click export of the current view (filtered slice or isolated chain) to a 2-sheet `.xlsx` workbook (`Activities` with your selected fields + `Relationships`), generated 100% locally in the browser.
 - **Smart Relationship Modes** — *Auto (smart)* shows all links on focused slices and switches to critical-only on huge schedules; plus *Trace on click*, *Critical only*, *Inter-group interfaces*, and *Transitive reduction* (hide redundant links).
 - **WBS Hierarchy Diagram Mode** — switch between `PERT` and `WBS` views, expand/collapse by level, inspect tasks inside WBS boxes, and jump into any WBS branch in PERT with 1 click.
 - **Custom PERT Card Fields** — pick any built-in P6 fields (Dates, Durations, Total/Free Float, `% Complete`, Status, Constraints, Float Path), **Activity Codes**, and **UDFs**, and reorder them freely.
@@ -29,7 +30,7 @@ Built for **10,000+ activities** at 60 FPS, 100% offline/client-side, with insta
 ### Quick Start
 
 1. **Online**: Open [https://alekkodak-source.github.io/xer-pert-viewer/](https://alekkodak-source.github.io/xer-pert-viewer/) in your browser (files still stay 100% local on your PC).
-2. **Offline (Single File)**: Download [`XER_PERT_Viewer.html`](https://github.com/alekkodak-source/xer-pert-viewer/releases/tag/v0.1.0) (or `XER_PERT_Viewer_Portable.zip`) and double-click it to open in any browser.
+2. **Offline (Single File)**: Download [`XER_PERT_Viewer.html`](https://github.com/alekkodak-source/xer-pert-viewer/releases/tag/v0.2.0) (or `XER_PERT_Viewer_Portable_v0.2.zip`) and double-click it to open in any browser.
 3. Click **Open .XER** or drag & drop any `.xer` file onto the page.
 
 ### Keyboard & Mouse Shortcuts
@@ -82,7 +83,8 @@ python build_portable.py
 - **Один автономный HTML-файл (`XER_PERT_Viewer.html`, ~195 КБ)** — без Python, без Node.js, без сервера и без CDN. Открывается двойным кликом в Chrome, Edge или Firefox на Windows, macOS или Linux.
 - **Быстрый PERT-движок на HTML5 Canvas** — отсечение по экрану (viewport culling) и уровни детализации (LOD) для плавного зума и панорамирования на графиках **10 000+ работ**.
 - **Иерархия всех уровней WBS в PERT** — при выборе любого уровня ИСР отображаются все родительские уровни над ним (`L0 → L1 → ... → LN`) с отступами, сводными датами и счётчиками, сворачиванием целых веток по клику, изменением ширины колонок ИСР и быстрым раскрытием до нужного уровня или кода.
-- **Режим «Только цепочка» для технологов** — двойной клик по любой работе (или кнопка *«Показать только цепочку этой работы»*) изолирует только её предшественников и последователей со стрелками и подписями (`FS`, `SS+5д`), удобно сразу обсудить и распечатать в **PDF**.
+- **Режим «Только цепочка» + фильтрация внутри цепочки** — двойной клик по любой работе (или кнопка *«Показать только цепочку этой работы»*) изолирует только её предшественников и последователей со стрелками и подписями (`FS`, `SS+5д`), при этом внутри цепочки работают все фильтры (WBS, Activity Codes, критичность, резерв, поиск), чтобы убрать лишнее.
+- **Экспорт текущего представления в Excel (`.xlsx`)** — выгрузка текущих видимых работ (с выбранными полями) и связей между ними в нативный `.xlsx` с двумя листами (`Работы` и `Связи`) в 1 клик, 100% локально в браузере.
 - **Умные режимы связей** — *Авто (умный)* сразу показывает все связи на небольших срезах и автоматически переключается на критический путь на огромных графиках; также доступны *Только при клике*, *Только критические*, *Только межгрупповые* и *Убрать избыточные (транзитивные) связи*.
 - **Режим WBS-диаграммы** — переключение `PERT ↔ WBS`, сворачивание/раскрытие до любого уровня, просмотр работ внутри блоков WBS и переход в PERT по выбранной ветке в 1 клик.
 - **Конструктор полей карточки PERT** — выбирайте любые стандартные поля P6 (даты, длительности, общий/свободный резерв, `%`, статус, ограничения, Float Path), **Activity Codes** и **UDF**, и настраивайте их порядок.
@@ -93,7 +95,7 @@ python build_portable.py
 ### Быстрый старт
 
 1. **Онлайн**: откройте [https://alekkodak-source.github.io/xer-pert-viewer/](https://alekkodak-source.github.io/xer-pert-viewer/) в браузере (файлы всё равно обрабатываются 100% локально на вашем ПК).
-2. **Офлайн (один файл)**: скачайте [`XER_PERT_Viewer.html`](https://github.com/alekkodak-source/xer-pert-viewer/releases/tag/v0.1.0) (или архив `XER_PERT_Viewer_Portable.zip`) и откройте двойным кликом в любом браузере.
+2. **Офлайн (один файл)**: скачайте [`XER_PERT_Viewer.html`](https://github.com/alekkodak-source/xer-pert-viewer/releases/tag/v0.2.0) (или архив `XER_PERT_Viewer_Portable_v0.2.zip`) и откройте двойным кликом в любом браузере.
 3. Нажмите **«Открыть .XER»** или просто перетащите `.xer` файл на страницу.
 
 ### Горячие клавиши и управление
