@@ -53,6 +53,8 @@
     taskSearch: "",
     criticalOnly: false,
     milestonesOnly: false,
+    noPredsOnly: false,
+    noSuccsOnly: false,
     maxFloat: null,
     statuses: new Set(["Not Started", "In Progress", "Completed"]),
     codeFilters: new Map(),
@@ -631,7 +633,7 @@
     const chainIds = isIsolated ? computeFullChainIds(state.isolatedTaskId, state.isolatedDepth) : null;
 
     const q = state.taskSearch.trim().toLowerCase();
-    const hasNonWbs = !!(q || state.criticalOnly || state.milestonesOnly || state.maxFloat !== null || state.statuses.size < 3 || state.codeFilters.size > 0 || isIsolated);
+    const hasNonWbs = !!(q || state.criticalOnly || state.milestonesOnly || state.noPredsOnly || state.noSuccsOnly || state.maxFloat !== null || state.statuses.size < 3 || state.codeFilters.size > 0 || isIsolated);
     state.hasNonWbsFilters = hasNonWbs;
     const wbsStats = hasNonWbs ? new Map() : null;
     if (wbsStats) for (const w of state.data.wbs) wbsStats.set(w.id, { total: 0, crit: 0 });
@@ -642,6 +644,8 @@
       if (!isCenter) {
         if (state.criticalOnly && !t.crit) continue;
         if (state.milestonesOnly && !t.mile) continue;
+        if (state.noPredsOnly && (state.fullPredsMap.get(t.id)?.length || 0) > 0) continue;
+        if (state.noSuccsOnly && (state.fullSuccsMap.get(t.id)?.length || 0) > 0) continue;
         if (state.maxFloat !== null && (t.tf === null || t.tf > state.maxFloat)) continue;
         if (state.statuses.size < 3 && !state.statuses.has(t.status)) continue;
         if (state.codeFilters.size > 0) {
@@ -983,6 +987,7 @@
       traceDepth: state.traceDepth, reduceTransitive: state.reduceTransitive,
       colorBy: state.colorBy, fields: [...state.selectedFieldKeys],
       criticalOnly: state.criticalOnly, milestonesOnly: state.milestonesOnly,
+      noPredsOnly: state.noPredsOnly, noSuccsOnly: state.noSuccsOnly,
       maxFloat: state.maxFloat, statuses: Array.from(state.statuses),
       codeFilters: codeFiltersObj,
     };
@@ -999,6 +1004,8 @@
     if (Array.isArray(cfg.fields)) state.selectedFieldKeys = cfg.fields;
     state.criticalOnly = !!cfg.criticalOnly; $("fltCriticalOnly").checked = state.criticalOnly;
     state.milestonesOnly = !!cfg.milestonesOnly; $("fltMilestonesOnly").checked = state.milestonesOnly;
+    state.noPredsOnly = !!cfg.noPredsOnly; $("fltNoPreds").checked = state.noPredsOnly;
+    state.noSuccsOnly = !!cfg.noSuccsOnly; $("fltNoSuccs").checked = state.noSuccsOnly;
     state.maxFloat = cfg.maxFloat ?? null; $("fltMaxFloat").value = state.maxFloat !== null ? String(state.maxFloat) : "";
     if (Array.isArray(cfg.statuses)) {
       state.statuses = new Set(cfg.statuses);
@@ -1255,6 +1262,8 @@
   $("taskSearchInput").addEventListener("input", (e) => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.taskSearch = e.target.value; applyFiltersAndRender(true); }, 200); });
   $("fltCriticalOnly").addEventListener("change", (e) => { state.criticalOnly = e.target.checked; applyFiltersAndRender(true); });
   $("fltMilestonesOnly").addEventListener("change", (e) => { state.milestonesOnly = e.target.checked; applyFiltersAndRender(true); });
+  $("fltNoPreds").addEventListener("change", (e) => { state.noPredsOnly = e.target.checked; applyFiltersAndRender(true); });
+  $("fltNoSuccs").addEventListener("change", (e) => { state.noSuccsOnly = e.target.checked; applyFiltersAndRender(true); });
   $("fltMaxFloat").addEventListener("input", (e) => { const v = e.target.value.trim(); state.maxFloat = v === "" ? null : parseFloat(v); applyFiltersAndRender(true); });
   document.querySelectorAll(".status-chk").forEach((chk) => {
     chk.addEventListener("change", () => { if (chk.checked) state.statuses.add(chk.value); else state.statuses.delete(chk.value); applyFiltersAndRender(true); });
@@ -1263,6 +1272,8 @@
     state.taskSearch = ""; $("taskSearchInput").value = "";
     state.criticalOnly = false; $("fltCriticalOnly").checked = false;
     state.milestonesOnly = false; $("fltMilestonesOnly").checked = false;
+    state.noPredsOnly = false; $("fltNoPreds").checked = false;
+    state.noSuccsOnly = false; $("fltNoSuccs").checked = false;
     state.maxFloat = null; $("fltMaxFloat").value = "";
     state.statuses = new Set(["Not Started", "In Progress", "Completed"]);
     document.querySelectorAll(".status-chk").forEach((c) => { c.checked = true; });

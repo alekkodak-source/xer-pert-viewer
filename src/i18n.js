@@ -6,7 +6,7 @@
 
   const DICT = {
     ru: {
-      appTitle: "XER PERT & WBS Viewer v0.2 (Портативный)",
+      appTitle: "XER PERT & WBS Viewer v0.2.2 (Портативный)",
       brand: "PERT / WBS",
       excelBtn: "Excel",
       excelTitle: "Экспорт текущего представления в Excel (.xlsx)",
@@ -89,6 +89,8 @@
       quickFilters: "Быстрые фильтры",
       criticalOnly: "Только критические",
       milestonesOnly: "Только вехи (Milestones)",
+      noPredsOnly: "Без предшественников",
+      noSuccsOnly: "Без последователей",
       totalFloatLe: "Total Float ≤",
       anyPh: "любой",
       daysShort: "дн.",
@@ -220,7 +222,7 @@
       },
     },
     en: {
-      appTitle: "XER PERT & WBS Viewer v0.2 (Portable)",
+      appTitle: "XER PERT & WBS Viewer v0.2.2 (Portable)",
       brand: "PERT / WBS",
       excelBtn: "Excel",
       excelTitle: "Export current view to Excel (.xlsx)",
@@ -303,6 +305,8 @@
       quickFilters: "Quick filters",
       criticalOnly: "Critical only",
       milestonesOnly: "Milestones only",
+      noPredsOnly: "No predecessors",
+      noSuccsOnly: "No successors",
       totalFloatLe: "Total Float ≤",
       anyPh: "any",
       daysShort: "d",

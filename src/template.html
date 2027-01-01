@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>XER PERT &amp; WBS Viewer v0.2 (Portable)</title>
+  <title>XER PERT &amp; WBS Viewer v0.2.2 (Portable)</title>
   <style>/*__INLINE_CSS__*/</style>
 </head>
 <body>
@@ -189,6 +189,8 @@
             <div class="filter-title" data-i18n="quickFilters">Быстрые фильтры</div>
             <label class="chk-row"><input type="checkbox" id="fltCriticalOnly"> <span data-i18n="criticalOnly">Только критические</span></label>
             <label class="chk-row"><input type="checkbox" id="fltMilestonesOnly"> <span data-i18n="milestonesOnly">Только вехи (Milestones)</span></label>
+            <label class="chk-row"><input type="checkbox" id="fltNoPreds"> <span data-i18n="noPredsOnly">Без предшественников</span></label>
+            <label class="chk-row"><input type="checkbox" id="fltNoSuccs"> <span data-i18n="noSuccsOnly">Без последователей</span></label>
             <div class="inline-field">
               <span data-i18n="totalFloatLe">Total Float &le;</span>
               <input type="number" id="fltMaxFloat" class="ctrl-input ctrl-input-sm" data-i18n-ph="anyPh" placeholder="любой" step="1">
